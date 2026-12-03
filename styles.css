@@ -704,29 +704,6 @@ footer { padding: 2rem 0; color: #8291a8; background: #060a12; border-top: 1px s
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* Consistent justified alignment for long-form content */
-#hero .hero-content > p:not(.intro),
-#about .container > p,
-#experience .experience-card li,
-#projects .card p,
-#certificates .card p {
-  text-align: justify;
-  text-align-last: left;
-  text-justify: inter-word;
-}
-
-@media (max-width: 575.98px) {
-  #hero .hero-content > p:not(.intro),
-  #about .container > p,
-  #experience .experience-card li,
-  #projects .card p,
-  #certificates .card p {
-    text-align: justify !important;
-    text-align-last: left;
-    hyphens: auto;
-  }
-}
-
 /* Three compact skill clusters orbit the profile photo. */
 .hero-avatar { position: relative; min-height: 540px; display: flex; align-items: center; justify-content: center; padding: 0; isolation: isolate; }
 .hero-avatar .avatar-circle { position: relative; z-index: 2; width: clamp(230px, 25vw, 320px); height: clamp(230px, 25vw, 320px); }
@@ -1218,19 +1195,6 @@ footer .container {
   }
 }
 
-/* ===== Balanced paragraph alignment across all content sections ===== */
-#hero .hero-content > p:not(.intro),
-#about .container p,
-#experience .experience-card p,
-#experience .experience-card li,
-#projects .card p,
-#certificates .card p,
-#contact .container > p {
-  text-align: justify !important;
-  text-align-last: left;
-  text-justify: inter-word;
-  hyphens: auto;
-}
 /* Keep compact labels and short skill descriptions visually centered. */
 #skills .skill-card h6,
 #skills .skill-card p,
@@ -1241,27 +1205,7 @@ footer .container {
   text-align: center !important;
 }
 
-/* ===== Justify every text-content block site-wide ===== */
-#hero p,
-#about p,
-#experience p,
-#experience li,
-#skills p,
-#projects p,
-#certificates p,
-#contact p,
-footer p,
-#about li,
-#skills li,
-#projects li,
-#certificates li,
-#contact li {
-  text-align: justify !important;
-  text-align-last: left !important;
-  text-justify: inter-word;
-  hyphens: auto;
-}
-/* Center structural headings and short interactive labels; body copy stays justified. */
+/* Center headings and short interactive labels. */
 #hero h1, #hero h2, #hero .intro,
 section .container > h2,
 #skills h4,
@@ -1374,7 +1318,7 @@ nav.navbar.scrolled {
   color: #b4c1d2;
   font-size: 1rem !important;
   line-height: 1.95;
-  text-align: justify;
+  text-align: left;
   text-align-last: center;
   border: 0;
   padding: 0;
@@ -1462,7 +1406,7 @@ section .container > h2::after {
   color: var(--premium-muted);
   font-size: 1rem !important;
   line-height: 2;
-  text-align: justify !important;
+  text-align: left !important;
   text-align-last: left;
 }
 #about strong { color: #e3f8ff; font-weight: 700; }
@@ -1491,7 +1435,7 @@ section .container > h2::after {
   padding: .3rem 0;
   color: #afbdcf;
   line-height: 1.85;
-  text-align: justify;
+  text-align: left;
 }
 #experience .experience-stack { justify-content: flex-start; }
 #experience .experience-stack span {
@@ -1578,7 +1522,7 @@ section .container > h2::after {
   color: #a9b8ca;
   font-size: .87rem;
   line-height: 1.8;
-  text-align: justify;
+  text-align: left;
   text-align-last: left;
 }
 #projects .card p strong { color: #8cecf8; font-weight: 700; }
@@ -1674,7 +1618,6 @@ footer {
   section { padding: 76px 16px; }
   #hero { padding: 112px 18px 60px; }
   #hero .hero-content h1 { font-size: clamp(2.8rem, 12vw, 4rem); }
-  #hero .hero-content > p:not(.intro) { text-align: justify; text-align-last: center; }
   .hero-avatar { min-height: 510px; }
   .hero-avatar .avatar-circle { width: 230px; height: 230px; }
   .orbit-skill { font-size: .61rem; padding: .34rem .58rem; }
@@ -1682,7 +1625,6 @@ footer {
   #experience .experience-card li { font-size: .9rem; }
   #skills .container > .row { padding: .7rem; }
   #skills .skill-card { min-height: 110px; padding: 1.15rem .7rem; }
-  #projects .card p, #about p, #experience .experience-card li { text-align: justify !important; }
 }
 @media (max-width: 575.98px) {
   .hero-avatar { min-height: 470px; }
@@ -1749,17 +1691,13 @@ footer {
   margin-inline: auto;
 }
 
-#about .col-lg-9 > p {
+#about .about-copy > p {
   max-width: 66ch;
   margin-inline: auto;
-  text-align: justify !important;
-  text-align-last: center !important;
+  line-height: 1.75;
 }
+#about .about-copy > p + p { margin-block-start: 1em; }
 #experience .experience-list { margin-inline: auto; }
-#experience .experience-card li {
-  text-align: left !important;
-  text-align-last: auto !important;
-}
 
 #projects .row, #skills .row, #certificates .row { justify-content: center; }
 #projects .card h3 {
@@ -1769,6 +1707,14 @@ footer {
   text-align: left;
 }
 #projects .card p { text-align: left !important; text-align-last: auto !important; }
+#about .about-copy > p,
+#experience .experience-card li,
+#projects .card p:is(.project-description, .project-result) {
+  text-align: justify !important;
+  text-align-last: start !important;
+  hyphens: none;
+  overflow-wrap: break-word;
+}
 #projects .project-link {
   align-self: flex-start;
   width: fit-content;
@@ -1981,16 +1927,22 @@ footer p {
 }
 
 @media (max-width: 767.98px) {
-  html { scrollbar-gutter: stable both-edges; }
+  html, body {
+    max-inline-size: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
   #hero .hero-container,
   #hero .hero-avatar {
     width: 100%;
     min-width: 0;
     margin-inline: auto;
   }
-  #about .col-lg-9 > p {
-    text-align: left !important;
-    text-align-last: auto !important;
+}
+
+@media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
+  :is(#experience, .featured-projects) :is([data-aos="fade-right"], [data-aos="fade-left"]):not(.aos-animate) {
+    transform: translate3d(0, 18px, 0);
   }
 }
 
@@ -2011,6 +1963,7 @@ footer p {
 @media (max-width: 575.98px) and (prefers-reduced-motion: no-preference) {
   #hero .hero-avatar {
     --mobile-orbit-radius: clamp(70px, calc(50vw - 64px), 168px);
+    container-type: inline-size;
     min-height: calc(var(--mobile-orbit-radius) * 2 + 42px);
     padding: 0;
   }
@@ -2021,6 +1974,11 @@ footer p {
   #hero .orbit-skill {
     --orbit-radius: var(--mobile-orbit-radius);
     animation-delay: calc(var(--i) * -1 * var(--orbit-duration) / 8);
+  }
+  @supports (width: 1cqi) {
+    #hero .orbit-skill {
+      --orbit-radius: max(0px, min(var(--mobile-orbit-radius), calc(50cqi - 48px)));
+    }
   }
   #hero .orbit-skill:nth-child(n + 9) { display: none; }
 }

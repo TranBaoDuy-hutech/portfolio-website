@@ -18,8 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
     role: 'Full-Stack Developer',
     hero: 'Mình phát triển ứng dụng web và di động, xây dựng REST API và kết nối giao diện với cơ sở dữ liệu quan hệ.',
     projectButton: 'Xem dự án',
-    resume: 'Tải CV',
-    about: 'Tôi là <strong>kỹ sư Công nghệ thông tin, chuyên ngành Kỹ thuật phần mềm</strong> tại <strong>Trường Đại học Công nghệ TP. Hồ Chí Minh (HUTECH)</strong>, có kinh nghiệm thực tế phát triển <strong>ứng dụng web và di động full-stack</strong>. Nền tảng kỹ thuật của tôi bao gồm <strong>Java Spring Boot, ASP.NET Core, Node.js, React, PHP MVC, Flutter và Python (Flask/FastAPI)</strong>, cùng kinh nghiệm thiết kế, tích hợp <strong>RESTful API</strong> và làm việc với các hệ quản trị cơ sở dữ liệu quan hệ như <strong>SQL Server, MySQL và PostgreSQL</strong>.<br><br>Tôi đã hoàn thành <strong>hơn 4 dự án từ đầu đến cuối</strong> thuộc các lĩnh vực đặt tour, quản lý bất động sản, ứng dụng du lịch di động và website du lịch 3D. Qua đó, tôi tích lũy kinh nghiệm về <strong>quản lý cơ sở dữ liệu, tích hợp API, học máy, chức năng thời gian thực và trực quan hóa 3D</strong>.<br><br>Tôi yêu thích xây dựng các giải pháp phần mềm đáng tin cậy, có khả năng mở rộng và lấy người dùng làm trọng tâm. Với khả năng giải quyết vấn đề, thích nghi và tinh thần học hỏi liên tục, tôi mong muốn phát triển trở thành <strong>Full-Stack Developer</strong> và đóng góp vào những sản phẩm có giá trị trong môi trường kỹ thuật hợp tác.',
+    resume: 'Xem CV',
+    about: '<p>Tôi là <strong>kỹ sư Công nghệ thông tin, chuyên ngành Kỹ thuật phần mềm</strong> tại Trường Đại học Công nghệ TP. Hồ Chí Minh (HUTECH), có kinh nghiệm thực tế phát triển ứng dụng web và di động full-stack. Nền tảng kỹ thuật của tôi bao gồm Java Spring Boot, ASP.NET Core, Node.js, React, PHP MVC, Flutter và Python (Flask/FastAPI), cùng kinh nghiệm thiết kế, tích hợp RESTful API và làm việc với các hệ quản trị cơ sở dữ liệu quan hệ như SQL Server, MySQL và PostgreSQL.</p><p>Tôi đã hoàn thành <strong>hơn 4 dự án từ đầu đến cuối</strong> thuộc các lĩnh vực đặt tour, quản lý bất động sản, ứng dụng du lịch di động và website du lịch 3D. Qua đó, tôi tích lũy kinh nghiệm về quản lý cơ sở dữ liệu, tích hợp API, học máy, chức năng thời gian thực và trực quan hóa 3D.</p><p>Tôi yêu thích xây dựng các giải pháp phần mềm đáng tin cậy, có khả năng mở rộng và lấy người dùng làm trọng tâm. Với khả năng giải quyết vấn đề, thích nghi và tinh thần học hỏi liên tục, tôi mong muốn phát triển trở thành <strong>Full-Stack Developer</strong> và đóng góp vào những sản phẩm có giá trị trong môi trường kỹ thuật hợp tác.</p>',
     experienceTitles: ['Lập trình viên Full-stack', 'Thực tập sinh Phân tích nghiệp vụ'],
     experienceBullets: [
       'Phát triển và bảo trì các chức năng của ứng dụng web nội bộ bằng ASP.NET Core và Node.js, tuân theo kiến trúc hệ thống và quy ước hiện có của dự án.',
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     headings: headings.map(s => document.querySelector(s)?.innerHTML || ''),
     intro: document.querySelector('.intro')?.innerHTML || '',
     hero: document.querySelector('#hero .hero-content > p.fs-5')?.innerHTML || '',
-    about: document.querySelector('#about .col-lg-9 p')?.innerHTML || '',
+    about: document.querySelector('#about .about-copy')?.innerHTML || '',
     role: document.querySelector('#hero .role')?.textContent || ''
   };
   const experienceCards = [...document.querySelectorAll('.experience-card')];
@@ -83,9 +83,9 @@ document.addEventListener('DOMContentLoaded', () => {
     headings.forEach((s, i) => { const el = document.querySelector(s); if (el) el.innerHTML = isVi ? vi.headings[i] : originalState.headings[i]; });
     document.querySelector('.intro').textContent = isVi ? vi.intro : originalState.intro;
     document.querySelector('#hero .hero-content > p.fs-5').innerHTML = isVi ? vi.hero : originalState.hero;
-    document.querySelector('#about .col-lg-9 p').innerHTML = isVi ? vi.about : originalState.about;
+    document.querySelector('#about .about-copy').innerHTML = isVi ? vi.about : originalState.about;
     document.querySelector('.btn-contact').textContent = isVi ? vi.projectButton : 'View projects';
-    document.querySelector('.btn-download').textContent = isVi ? vi.resume : 'Download CV';
+    document.querySelector('.btn-download').textContent = isVi ? vi.resume : 'View CV';
     document.querySelectorAll('.experience-card h3').forEach((x,i) => x.textContent = isVi ? vi.experienceTitles[i] : originalExpTitles[i]);
     document.querySelectorAll('.experience-card li').forEach((x,i) => x.textContent = isVi ? (vi.experienceBullets[i] || originalExpBullets[i]) : originalExpBullets[i]);
     skillHeadings.forEach((x,i) => x.textContent = isVi ? vi.skillGroups[i] : originalSkillHeadings[i]);
