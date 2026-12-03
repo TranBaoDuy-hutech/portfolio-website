@@ -12,12 +12,12 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const vi = {
-    nav: ['Giới thiệu', 'Kinh nghiệm', 'Kỹ năng', 'Dự án', 'Chứng chỉ', 'Liên hệ'],
+    nav: ['Giới thiệu', 'Kinh nghiệm', 'Dự án', 'Kỹ năng', 'Chứng chỉ', 'Liên hệ'],
     headings: ['Về tôi', 'Kinh nghiệm làm việc', 'Kỹ năng chuyên môn', 'Dự án tiêu biểu', 'Chứng chỉ & Thành tựu', 'Kết nối với tôi'],
     intro: 'Xin chào, tôi là',
-    role: 'K\u1ef9 s\u01b0 ph\u1ea7n m\u1ec1m | Ph\u00e1t tri\u1ec3n Full-Stack',
-    hero: 'Tôi là <strong>kỹ sư Công nghệ thông tin, chuyên ngành Kỹ thuật phần mềm tại HUTECH</strong>, định hướng phát triển <strong>Full-Stack</strong> với kinh nghiệm thực tế trong xây dựng ứng dụng web và di động. Đam mê phát triển các giải pháp phần mềm có khả năng mở rộng, hiệu quả và thân thiện với người dùng; đồng thời không ngừng tìm hiểu công nghệ mới và nâng cao kỹ năng chuyên môn.',
-    contactButton: 'Liên hệ với tôi',
+    role: 'Full-Stack Developer',
+    hero: 'Mình phát triển ứng dụng web và di động, xây dựng REST API và kết nối giao diện với cơ sở dữ liệu quan hệ.',
+    projectButton: 'Xem dự án',
     resume: 'Tải CV',
     about: 'Tôi là <strong>kỹ sư Công nghệ thông tin, chuyên ngành Kỹ thuật phần mềm</strong> tại <strong>Trường Đại học Công nghệ TP. Hồ Chí Minh (HUTECH)</strong>, có kinh nghiệm thực tế phát triển <strong>ứng dụng web và di động full-stack</strong>. Nền tảng kỹ thuật của tôi bao gồm <strong>Java Spring Boot, ASP.NET Core, Node.js, React, PHP MVC, Flutter và Python (Flask/FastAPI)</strong>, cùng kinh nghiệm thiết kế, tích hợp <strong>RESTful API</strong> và làm việc với các hệ quản trị cơ sở dữ liệu quan hệ như <strong>SQL Server, MySQL và PostgreSQL</strong>.<br><br>Tôi đã hoàn thành <strong>hơn 4 dự án từ đầu đến cuối</strong> thuộc các lĩnh vực đặt tour, quản lý bất động sản, ứng dụng du lịch di động và website du lịch 3D. Qua đó, tôi tích lũy kinh nghiệm về <strong>quản lý cơ sở dữ liệu, tích hợp API, học máy, chức năng thời gian thực và trực quan hóa 3D</strong>.<br><br>Tôi yêu thích xây dựng các giải pháp phần mềm đáng tin cậy, có khả năng mở rộng và lấy người dùng làm trọng tâm. Với khả năng giải quyết vấn đề, thích nghi và tinh thần học hỏi liên tục, tôi mong muốn phát triển trở thành <strong>Full-Stack Developer</strong> và đóng góp vào những sản phẩm có giá trị trong môi trường kỹ thuật hợp tác.',
     experienceTitles: ['Lập trình viên Full-stack', 'Thực tập sinh Phân tích nghiệp vụ'],
@@ -71,8 +71,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const originalSkillHeadings = skillHeadings.map(x => x.textContent);
   const skillDescriptions = [...document.querySelectorAll('.skill-card p')];
   const originalSkillDescriptions = skillDescriptions.map(x => x.textContent);
-  const projectLabelNodes = [...document.querySelectorAll('#projects .card p strong')];
-  const originalProjectLabels = projectLabelNodes.map(x => x.textContent);
   const contactHeadings = [...document.querySelectorAll('#contact .rounded h5')];
   const originalContactHeadings = contactHeadings.map(x => x.innerHTML);
   const footerPs = [...document.querySelectorAll('footer p')];
@@ -86,23 +84,28 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('.intro').textContent = isVi ? vi.intro : originalState.intro;
     document.querySelector('#hero .hero-content > p.fs-5').innerHTML = isVi ? vi.hero : originalState.hero;
     document.querySelector('#about .col-lg-9 p').innerHTML = isVi ? vi.about : originalState.about;
-    document.querySelector('.btn-contact').textContent = isVi ? vi.contactButton : 'Contact Me';
-    document.querySelector('.btn-download').textContent = isVi ? vi.resume : 'Download Resume';
+    document.querySelector('.btn-contact').textContent = isVi ? vi.projectButton : 'View projects';
+    document.querySelector('.btn-download').textContent = isVi ? vi.resume : 'Download CV';
     document.querySelectorAll('.experience-card h3').forEach((x,i) => x.textContent = isVi ? vi.experienceTitles[i] : originalExpTitles[i]);
     document.querySelectorAll('.experience-card li').forEach((x,i) => x.textContent = isVi ? (vi.experienceBullets[i] || originalExpBullets[i]) : originalExpBullets[i]);
     skillHeadings.forEach((x,i) => x.textContent = isVi ? vi.skillGroups[i] : originalSkillHeadings[i]);
     // Keep technical skill-card descriptions in English in both language modes.
     skillDescriptions.forEach((x,i) => x.textContent = originalSkillDescriptions[i]);
-    // Keep all project-card content, including metadata labels and descriptions, in English.
-    projectLabelNodes.forEach((x, i) => x.textContent = originalProjectLabels[i]);
     document.querySelectorAll('#certificates .btn').forEach(x => x.textContent = isVi ? vi.certButton : 'View Credential');
     document.querySelector('#contact .container > p').textContent = isVi ? vi.contactLead : 'Feel free to reach out for collaborations or just a friendly hello';
     contactHeadings.forEach((x,i) => { const key = originalContactHeadings[i].replace(/^[^A-Za-z]+/,'').trim(); const map = {Email:'Email',Phone:'Điện thoại',Address:'Địa chỉ'}; x.innerHTML = isVi ? originalContactHeadings[i].replace(key, map[key] || key) : originalContactHeadings[i]; });
     footerPs.forEach((x,i) => x.innerHTML = isVi ? vi.footer[i] : originalFooter[i]);
     const roleElement = document.querySelector('#hero .role');
-    if (roleElement) roleElement.textContent = isVi ? vi.role : 'SOFTWARE ENGINEER | FULL-STACK DEVELOPMENT';
-    button.textContent = isVi ? '🇬🇧 English' : '🇻🇳 Tiếng Việt';
+    if (roleElement) roleElement.textContent = isVi ? vi.role : originalState.role;
+    button.textContent = isVi ? 'EN' : 'VI';
     button.setAttribute('aria-label', isVi ? 'Switch to English' : 'Chuyển sang tiếng Việt');
+    document.querySelectorAll('.project-link').forEach(link => {
+      link.textContent = isVi ? 'Xem mã nguồn trên GitHub' : 'View source on GitHub';
+    });
+    document.querySelector('.projects-expand-label').textContent = isVi ? 'Xem thêm 4 dự án' : 'Show 4 more projects';
+    document.querySelector('.projects-collapse-label').textContent = isVi ? 'Thu gọn dự án' : 'Show fewer projects';
+    document.querySelector('.navbar-toggler').setAttribute('aria-label', isVi ? 'Menu điều hướng' : 'Toggle navigation');
+    document.querySelector('#scrollTop').setAttribute('aria-label', isVi ? 'Về đầu trang' : 'Back to top');
     document.documentElement.lang = isVi ? 'vi' : 'en';
     language = lang;
     localStorage.setItem('portfolio-language', lang);

@@ -10,6 +10,7 @@ The website presents professional experience, technical skills, selected project
 - English and Vietnamese language switch.
 - Hero section with animated technology orbit around the profile avatar.
 - About, Experience, Skills, Projects, Certificates, and Contact sections.
+- The Projects section displays three featured projects and can expand to show four more.
 - Downloadable CV in PDF format.
 - Scroll progress indicator and subtle hover / motion effects.
 - Copy-email shortcut when the browser supports the Clipboard API.
