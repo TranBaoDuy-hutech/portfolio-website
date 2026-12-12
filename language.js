@@ -2,25 +2,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const button = document.getElementById('languageToggle');
   if (!button) return;
 
-  const original = new Map();
-  const remember = (selector) => [...document.querySelectorAll(selector)].forEach((el, i) => {
-    if (!original.has(el)) original.set(el, el.innerHTML);
-  });
-  const set = (selector, values) => {
-    const nodes = [...document.querySelectorAll(selector)];
-    nodes.forEach((el, i) => { if (values[i] !== undefined) el.innerHTML = values[i]; });
-  };
-
   const vi = {
     nav: ['Giới thiệu', 'Kinh nghiệm', 'Dự án', 'Kỹ năng', 'Chứng chỉ', 'Liên hệ'],
     headings: ['Về tôi', 'Kinh nghiệm làm việc', 'Kỹ năng chuyên môn', 'Dự án tiêu biểu', 'Chứng chỉ & Thành tựu', 'Kết nối với tôi'],
     intro: 'Xin chào, tôi là',
-    role: 'Full-Stack Developer',
     hero: 'Mình phát triển ứng dụng web và di động, xây dựng REST API và kết nối giao diện với cơ sở dữ liệu quan hệ.',
     projectButton: 'Xem dự án',
     resume: 'Xem CV',
     about: '<p>Tôi là <strong>kỹ sư Công nghệ thông tin, chuyên ngành Kỹ thuật phần mềm</strong> tại Trường Đại học Công nghệ TP. Hồ Chí Minh (HUTECH), có kinh nghiệm thực tế phát triển ứng dụng web và di động full-stack. Nền tảng kỹ thuật của tôi bao gồm Java Spring Boot, ASP.NET Core, Node.js, React, PHP MVC, Flutter và Python (Flask/FastAPI), cùng kinh nghiệm thiết kế, tích hợp RESTful API và làm việc với các hệ quản trị cơ sở dữ liệu quan hệ như SQL Server, MySQL và PostgreSQL.</p><p>Tôi đã hoàn thành <strong>hơn 4 dự án từ đầu đến cuối</strong> thuộc các lĩnh vực đặt tour, quản lý bất động sản, ứng dụng du lịch di động và website du lịch 3D. Qua đó, tôi tích lũy kinh nghiệm về quản lý cơ sở dữ liệu, tích hợp API, học máy, chức năng thời gian thực và trực quan hóa 3D.</p><p>Tôi yêu thích xây dựng các giải pháp phần mềm đáng tin cậy, có khả năng mở rộng và lấy người dùng làm trọng tâm. Với khả năng giải quyết vấn đề, thích nghi và tinh thần học hỏi liên tục, tôi mong muốn phát triển trở thành <strong>Full-Stack Developer</strong> và đóng góp vào những sản phẩm có giá trị trong môi trường kỹ thuật hợp tác.</p>',
-    experienceTitles: ['Lập trình viên Full-stack', 'Thực tập sinh Phân tích nghiệp vụ'],
     experienceBullets: [
       'Phát triển và bảo trì các chức năng của ứng dụng web nội bộ bằng ASP.NET Core và Node.js, tuân theo kiến trúc hệ thống và quy ước hiện có của dự án.',
       'Triển khai chức năng backend, nghiệp vụ và các RESTful API endpoint để hỗ trợ quy trình ứng dụng và tích hợp frontend.',
@@ -36,21 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
       'Trao đổi phát hiện với nhóm phát triển, hỗ trợ làm rõ vấn đề và kiểm thử lại sau khi sửa lỗi.',
       'Góp phần cải thiện chất lượng sản phẩm bằng cách kiểm tra hành vi chức năng và tính nhất quán của tài liệu.'
     ],
-    skillGroups: ['Ngôn ngữ lập trình', 'Phát triển Backend', 'Phát triển Frontend', 'Phát triển ứng dụng di động', 'Cơ sở dữ liệu', 'Công cụ phát triển', 'Thiết kế & Kiểm thử', 'Kỹ năng chuyên môn'],
-    skillDescriptions: {
-      'Spring Boot development':'Phát triển ứng dụng Spring Boot', '.NET development':'Phát triển .NET', 'MVC web development':'Phát triển web theo mô hình MVC', 'Flask / FastAPI APIs':'Xây dựng API với Flask / FastAPI',
-      'Java web framework':'Framework web Java', 'Web API & MVC':'Web API và MVC', 'Express.js backend':'Backend với Express.js', 'API architecture':'Kiến trúc API',
-      'Web structure':'Cấu trúc website', 'Responsive design':'Thiết kế tương thích đa thiết bị', 'Frontend logic':'Xử lý logic giao diện', 'Component-based UI development':'Phát triển giao diện theo component', '3D web rendering':'Hiển thị 3D trên web',
-      'Cross-platform mobile':'Ứng dụng di động đa nền tảng', 'Flutter programming':'Lập trình Flutter', 'State management':'Quản lý trạng thái', 'Mobile API integration':'Tích hợp API cho ứng dụng di động',
-      'Microsoft database':'Cơ sở dữ liệu Microsoft', 'Relational database':'Cơ sở dữ liệu quan hệ', 'Advanced database':'Cơ sở dữ liệu nâng cao',
-      'Code editor':'Trình soạn thảo mã nguồn', 'Java & Spring Boot IDE':'IDE cho Java và Spring Boot', '.NET IDE':'IDE cho .NET', 'Mobile development':'Phát triển ứng dụng di động', 'Version control':'Quản lý phiên bản',
-      'UI/UX design':'Thiết kế UI/UX', 'Design tool':'Công cụ thiết kế', 'API testing':'Kiểm thử API', 'API documentation':'Tài liệu API',
-      'Collaboration':'Hợp tác nhóm', 'Interpersonal':'Giao tiếp cá nhân', 'Organization':'Tổ chức công việc', 'Adaptability':'Khả năng thích nghi', 'Analysis':'Phân tích', 'Productivity':'Năng suất làm việc'
-    },
-    projectLabels: ['Thời gian thực hiện:', 'Backend:', 'Frontend:', 'Mô tả:', 'Kết quả:'],
+    skillGroups: ['Ngôn ngữ lập trình', 'Backend', 'Frontend', 'Ứng dụng di động', 'Cơ sở dữ liệu', 'Công cụ phát triển', 'Thiết kế và kiểm thử', 'Kỹ năng làm việc'],
     certButton: 'Xem chứng chỉ',
-    contactLead: 'Hãy liên hệ với tôi nếu bạn muốn hợp tác hoặc đơn giản là gửi một lời chào.',
-    contactLabels: ['Email', 'Điện thoại', 'Địa chỉ'],
+    contactLead: 'Bạn muốn trao đổi về một dự án hoặc cơ hội làm việc? Hãy kể cho mình về kế hoạch của bạn.',
     footer: ['© 2026 TRAN BAO DUY. Bảo lưu mọi quyền.', 'Thiết kế & phát triển bởi Tran Bao Duy']
   };
 
@@ -61,18 +38,63 @@ document.addEventListener('DOMContentLoaded', () => {
     headings: headings.map(s => document.querySelector(s)?.innerHTML || ''),
     intro: document.querySelector('.intro')?.innerHTML || '',
     hero: document.querySelector('#hero .hero-content > p.fs-5')?.innerHTML || '',
-    about: document.querySelector('#about .about-copy')?.innerHTML || '',
-    role: document.querySelector('#hero .role')?.textContent || ''
+    about: document.querySelector('#about .about-copy')?.innerHTML || ''
   };
-  const experienceCards = [...document.querySelectorAll('.experience-card')];
-  const originalExpTitles = experienceCards.map(c => c.querySelector('h3')?.textContent || '');
   const originalExpBullets = [...document.querySelectorAll('.experience-card li')].map(x => x.textContent);
-  const skillHeadings = [...document.querySelectorAll('#skills h4')];
+  const skillHeadings = [...document.querySelectorAll('#skills h3')];
   const originalSkillHeadings = skillHeadings.map(x => x.textContent);
-  const skillDescriptions = [...document.querySelectorAll('.skill-card p')];
-  const originalSkillDescriptions = skillDescriptions.map(x => x.textContent);
-  const contactHeadings = [...document.querySelectorAll('#contact .rounded h5')];
-  const originalContactHeadings = contactHeadings.map(x => x.innerHTML);
+  const projectCards = [...document.querySelectorAll('#projects article')];
+  const originalProjects = projectCards.map(card => ({
+    description: card.querySelector('.project-description').textContent,
+    result: card.querySelector('.project-result').textContent
+  }));
+  const projects = [
+    {
+      en: 'Explore destinations in 3D, compare tours and book a trip.',
+      vi: 'Khám phá điểm đến trong không gian 3D, tìm tour và đặt chuyến đi.',
+      description: 'Mình xây dựng website du lịch bằng Spring Boot và Three.js, tích hợp tìm kiếm, đặt tour, đánh giá và tham quan ảo.',
+      result: 'Khách có thể tham quan điểm đến trong không gian 3D trước khi quyết định đặt tour.'
+    },
+    {
+      en: 'Browse movies by genre, watch trailers and revisit viewing history.',
+      vi: 'Tìm phim theo thể loại, xem trailer và tra cứu lịch sử xem.',
+      description: 'Mình xây dựng tính năng đăng nhập, tìm kiếm, xem phim trực tuyến và lưu lịch sử xem. Trang quản trị cho phép quản lý phim, thể loại và tài khoản.',
+      result: 'Người xem có thể tìm lại phim đã xem. Quản trị viên cập nhật nội dung trong cùng một hệ thống.'
+    },
+    {
+      en: 'Find tours with personalized suggestions and built-in chat support.',
+      vi: 'Tìm tour theo gợi ý cá nhân và trò chuyện với bộ phận hỗ trợ.',
+      description: 'Mình phát triển hệ thống tìm kiếm, đặt và đánh giá tour với ASP.NET Core, SQL Server và tính năng trò chuyện hỗ trợ khách hàng.',
+      result: 'Hệ thống gợi ý các tour phù hợp để khách dễ lựa chọn và quản lý đặt chỗ.'
+    },
+    {
+      en: 'Manage stock, customers, invoices and sales reports in one desktop app.',
+      vi: 'Quản lý tồn kho, khách hàng, hóa đơn và báo cáo bán hàng trên máy tính.',
+      description: 'Mình xây dựng ứng dụng Windows Forms để quản lý danh mục sản phẩm, khách hàng, hóa đơn, tồn kho và doanh thu.',
+      result: 'Tự động hóa việc theo dõi kho giúp giảm thao tác thủ công khi bán hàng.'
+    },
+    {
+      en: 'Filter listings by location, price and size, then explore price estimates.',
+      vi: 'Lọc tin theo vị trí, giá, diện tích và xem giá dự đoán.',
+      description: 'Mình phát triển tính năng đăng tin, tìm kiếm theo nhiều tiêu chí, dự đoán giá và gợi ý bất động sản theo nhu cầu.',
+      result: 'Người dùng có thể đối chiếu giá dự đoán với các tin phù hợp.'
+    },
+    {
+      en: 'Book and pay for tours, track reservations and chat with support.',
+      vi: 'Đặt tour, thanh toán, theo dõi chuyến đi và nhắn tin với bộ phận hỗ trợ.',
+      description: 'Mình xây dựng ứng dụng Flutter cho phép khách quản lý hồ sơ, đặt tour, thanh toán và đánh giá. WebSocket hỗ trợ nhắn tin hai chiều.',
+      result: 'Dữ liệu đặt tour đồng bộ với website và phản hồi được cập nhật theo thời gian thực.'
+    },
+    {
+      en: 'Visit landmarks in An Giang through virtual tours and 360° views.',
+      vi: 'Tham quan các địa danh An Giang qua không gian 3D và ảnh 360°.',
+      description: 'Mình phát triển trải nghiệm tham quan ảo với góc nhìn 360° tại các điểm du lịch tiêu biểu của An Giang.',
+      result: 'Khách có thể tìm hiểu các địa danh địa phương trước chuyến đi.'
+    }
+  ];
+  const contactLabels = [...document.querySelectorAll('#contact .rounded h3')]
+    .filter(heading => /Phone|Address/.test(heading.textContent))
+    .map(heading => ({ heading, english: heading.textContent }));
   const footerPs = [...document.querySelectorAll('footer p')];
   const originalFooter = footerPs.map(x => x.innerHTML);
   let language = localStorage.getItem('portfolio-language') || 'en';
@@ -86,22 +108,32 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#about .about-copy').innerHTML = isVi ? vi.about : originalState.about;
     document.querySelector('.btn-contact').textContent = isVi ? vi.projectButton : 'View projects';
     document.querySelector('.btn-download').textContent = isVi ? vi.resume : 'View CV';
-    document.querySelectorAll('.experience-card h3').forEach((x,i) => x.textContent = isVi ? vi.experienceTitles[i] : originalExpTitles[i]);
     document.querySelectorAll('.experience-card li').forEach((x,i) => x.textContent = isVi ? (vi.experienceBullets[i] || originalExpBullets[i]) : originalExpBullets[i]);
-    skillHeadings.forEach((x,i) => x.textContent = isVi ? vi.skillGroups[i] : originalSkillHeadings[i]);
-    // Keep technical skill-card descriptions in English in both language modes.
-    skillDescriptions.forEach((x,i) => x.textContent = originalSkillDescriptions[i]);
-    document.querySelectorAll('#certificates .btn').forEach(x => x.textContent = isVi ? vi.certButton : 'View Credential');
-    document.querySelector('#contact .container > p').textContent = isVi ? vi.contactLead : 'Feel free to reach out for collaborations or just a friendly hello';
-    contactHeadings.forEach((x,i) => { const key = originalContactHeadings[i].replace(/^[^A-Za-z]+/,'').trim(); const map = {Email:'Email',Phone:'Điện thoại',Address:'Địa chỉ'}; x.innerHTML = isVi ? originalContactHeadings[i].replace(key, map[key] || key) : originalContactHeadings[i]; });
-    footerPs.forEach((x,i) => x.innerHTML = isVi ? vi.footer[i] : originalFooter[i]);
-    const roleElement = document.querySelector('#hero .role');
-    if (roleElement) roleElement.textContent = isVi ? vi.role : originalState.role;
-    button.textContent = isVi ? 'EN' : 'VI';
-    button.setAttribute('aria-label', isVi ? 'Switch to English' : 'Chuyển sang tiếng Việt');
-    document.querySelectorAll('.project-link').forEach(link => {
-      link.textContent = isVi ? 'Xem mã nguồn trên GitHub' : 'View source on GitHub';
+    skillHeadings.forEach((heading, index) => {
+      const english = originalSkillHeadings[index];
+      const icon = english.split(' ')[0];
+      heading.textContent = isVi ? icon + ' ' + vi.skillGroups[index] : english;
     });
+    projectCards.forEach((card, index) => {
+      const copy = isVi ? projects[index] : originalProjects[index];
+      card.querySelector('.project-description').textContent = copy.description;
+      card.querySelector('.project-result').textContent = copy.result;
+      card.dataset.summary = projects[index][isVi ? 'vi' : 'en'];
+      const summary = card.querySelector('.project-summary');
+      if (summary) summary.textContent = card.dataset.summary;
+      const open = card.querySelector('.view-project');
+      if (open) open.textContent = isVi ? 'Chi tiết' : 'Details';
+    });
+    document.querySelector('.dialog-close').setAttribute('aria-label', isVi ? 'Đóng' : 'Close');
+    document.querySelectorAll('#certificates .btn').forEach(x => x.textContent = isVi ? vi.certButton : 'View Credential');
+    document.querySelector('.contact-lead').textContent = isVi ? vi.contactLead : "Have a project or a role in mind? Tell me what you're building.";
+    document.querySelector('.contact-action').textContent = isVi ? 'Gửi email' : 'Email me';
+    for (const { heading, english } of contactLabels) {
+      heading.textContent = isVi ? english.replace('Phone', 'Điện thoại').replace('Address', 'Địa chỉ') : english;
+    }
+    footerPs.forEach((x,i) => x.innerHTML = isVi ? vi.footer[i] : originalFooter[i]);
+    button.textContent = isVi ? 'EN' : 'VI';
+    button.setAttribute('aria-label', isVi ? 'EN – Switch to English' : 'VI – Chuyển sang tiếng Việt');
     document.querySelector('.projects-expand-label').textContent = isVi ? 'Xem thêm 4 dự án' : 'Show 4 more projects';
     document.querySelector('.projects-collapse-label').textContent = isVi ? 'Thu gọn dự án' : 'Show fewer projects';
     document.querySelector('.navbar-toggler').setAttribute('aria-label', isVi ? 'Menu điều hướng' : 'Toggle navigation');

@@ -4,15 +4,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description"
-    content="TRAN BAO DUY - Information Technology Engineer specializing in Software Engineering | Full-Stack Developer Portfolio">
+  <title>Tran Bao Duy | Full-Stack Developer</title>
+  <meta name="description" content="Explore Tran Bao Duy’s web and mobile projects, REST APIs and software engineering experience, from 3D tourism to online booking.">
   <meta name="author" content="TRAN BAO DUY">
-  <title>TRAN BAO DUY</title>
+  <meta name="theme-color" content="#09162b">
+  <link rel="canonical" href="https://tranbaoduy-hutech.github.io/portfolio-website/">
+  <link rel="icon" type="image/png" sizes="48x48" href="images/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tranbaoduy-hutech.github.io/portfolio-website/">
+  <meta property="og:title" content="Tran Bao Duy | Full-Stack Developer">
+  <meta property="og:description" content="Explore my web and mobile projects, REST APIs and software engineering experience.">
+  <meta property="og:image" content="https://tranbaoduy-hutech.github.io/portfolio-website/images/social-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tran Bao Duy, Full-Stack Developer specializing in web, mobile and REST APIs">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet"
+    media="print" onload="this.media='all'">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
   <style>
     :root {
       --primary-bg: #0a0e27;
@@ -69,7 +83,6 @@
         radial-gradient(1px 1px at 90% 60%, rgba(138, 43, 226, 0.2), transparent);
       background-size: 200% 200%, 150% 150%, 300% 300%, 250% 250%, 280% 280%;
       background-position: 0% 0%, 100% 100%, 50% 50%, 20% 80%, 80% 20%;
-      animation: particles 20s ease-in-out infinite;
       z-index: -1;
       pointer-events: none;
     }
@@ -214,8 +227,6 @@
       top: 5%;
       left: -15%;
       border-radius: 50%;
-      animation: float 10s ease-in-out infinite;
-      filter: blur(60px);
     }
 
     #hero::after {
@@ -227,8 +238,6 @@
       bottom: 5%;
       right: -15%;
       border-radius: 50%;
-      animation: float 12s ease-in-out infinite reverse;
-      filter: blur(60px);
     }
 
     @keyframes float {
@@ -264,7 +273,6 @@
       background-clip: text;
       line-height: 1.2;
       position: relative;
-      animation: fadeInUp 1s ease-out;
     }
 
     @keyframes fadeInUp {
@@ -284,7 +292,6 @@
       color: var(--text-secondary);
       margin-bottom: 0.5rem;
       font-weight: 500;
-      animation: fadeInUp 1s ease-out 0.2s both;
     }
 
     .role {
@@ -293,7 +300,6 @@
       font-weight: 700;
       margin-bottom: 30px;
       display: inline-block;
-      animation: fadeInUp 1s ease-out 0.4s both;
       min-height: 2.5rem;
     }
 
@@ -727,7 +733,7 @@
     }
 
     /* Skills Section Titles */
-    #skills h4 {
+    #skills h3 {
       font-size: 1.5rem;
       font-weight: 700;
       margin-bottom: 1.5rem;
@@ -737,7 +743,7 @@
     }
 
     /* Certificates Section */
-    #certificates .card h6 {
+    #certificates .card h3 {
       color: var(--text-primary);
       font-weight: 700;
       font-size: 1.1rem;
@@ -751,7 +757,7 @@
       margin-top: auto;
     }
 
-    .skill-card h6 {
+    .skill-card h4 {
       color: var(--accent-color);
       font-weight: 700;
       margin-bottom: 0.5rem;
@@ -1037,7 +1043,7 @@
     <div class="container">
       <a class="navbar-brand" href="#hero">BAO DUY</a>
       <div class="navbar-actions">
-        <button id="languageToggle" class="language-toggle" type="button" aria-label="Chuyển sang tiếng Việt">VI</button>
+        <button id="languageToggle" class="language-toggle" type="button" aria-label="VI – Chuyển sang tiếng Việt">VI</button>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -1055,8 +1061,10 @@
     </div>
   </nav>
 
+  <main>
   <!-- Hero Section -->
   <section id="hero">
+    <canvas class="constellation" aria-hidden="true"></canvas>
     <div class="hero-container">
       <div class="hero-content">
         <p class="intro">Hello, I'm</p>
@@ -1071,27 +1079,29 @@
 
       <div class="hero-avatar">
         <div class="avatar-circle">
-          <img id="avatar" src="images/BDUY.jpg" alt="Tran Bao Duy Avatar" class="avatar-img">
+          <img id="avatar" src="images/duy-720.webp" srcset="images/duy-360.webp 360w, images/duy-720.webp 720w"
+            sizes="(max-width: 575px) 36vw, (max-width: 991px) 250px, 320px"
+            width="720" height="720" fetchpriority="high" alt="Tran Bao Duy" class="avatar-img">
         </div>
         <ul class="skills-orbit" aria-label="Core technical skills">
           <li class="orbit-skill">Java</li>
-          <li class="orbit-skill">C#</li>
-          <li class="orbit-skill">PHP</li>
-          <li class="orbit-skill">Python</li>
-          <li class="orbit-skill">Spring Boot</li>
           <li class="orbit-skill">ASP.NET Core</li>
+          <li class="orbit-skill">C#</li>
+          <li class="orbit-skill">Spring Boot</li>
+          <li class="orbit-skill">React</li>
           <li class="orbit-skill">Node.js</li>
+          <li class="orbit-skill">PHP</li>
           <li class="orbit-skill">RESTful API</li>
+          <li class="orbit-skill">Three.js</li>
+          <li class="orbit-skill">Flutter</li>
+          <li class="orbit-skill">Python</li>
+          <li class="orbit-skill">MySQL</li>
           <li class="orbit-skill">HTML</li>
           <li class="orbit-skill">CSS</li>
           <li class="orbit-skill">JavaScript</li>
-          <li class="orbit-skill">React</li>
-          <li class="orbit-skill">Three.js</li>
-          <li class="orbit-skill">Flutter</li>
           <li class="orbit-skill">Dart</li>
           <li class="orbit-skill">Provider / Bloc</li>
           <li class="orbit-skill">SQL Server</li>
-          <li class="orbit-skill">MySQL</li>
           <li class="orbit-skill">PostgreSQL</li>
         </ul>
       </div>
@@ -1100,7 +1110,7 @@
 
   <!-- About Section -->
   <div class="portfolio-overview container">
-  <section id="about" class="container" data-aos="zoom-in">
+  <section id="about" class="container">
     <h2 class="fw-bold text-center">About Me</h2>
     <div class="row justify-content-center">
       <div class="col-lg-9 about-copy">
@@ -1133,7 +1143,7 @@
     <h2 class="fw-bold text-center">Work Experience</h2>
     <div class="experience-list">
 
-      <article class="experience-card" data-aos="fade-right">
+      <article class="experience-card">
         <div class="experience-header">
           <div>
             <h3>Full-stack Developer</h3>
@@ -1157,7 +1167,7 @@
         </div>
       </article>
 
-      <article class="experience-card" data-aos="fade-left" data-aos-delay="75">
+      <article class="experience-card">
         <div class="experience-header">
           <div>
             <h3>Business Analyst Intern</h3>
@@ -1186,27 +1196,39 @@
   <!-- Projects Section -->
   <section id="projects" class="container">
     <h2 class="fw-bold text-center">Featured Projects</h2>
+    <dialog id="project-dialog" aria-labelledby="project-title">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close">×</button>
+      </form>
+      <div class="project-detail"></div>
+    </dialog>
     <div class="row g-4 featured-projects">
-      <div class="col-md-6 col-lg-4" data-aos="zoom-in">
+      <div class="col-md-6 col-lg-4">
         <article class="card p-4 h-100">
+          <div class="project-cover">
+            <img src="images/tourism-3d.webp" alt="" width="1160" height="647" loading="lazy">
+          </div>
           <h3>3D Tourism Website – Smart Travel Platform</h3>
           <p class="project-period">01/2026 – 03/2026</p>
           <p class="project-description">Developed a smart tourism website using Spring Boot that allows users to explore destinations through interactive 3D environments. The system supports tour searching, booking, reviews, and virtual 3D tours of tourist attractions.</p>
           <ul class="project-stack">
             <li>Spring Boot</li>
+            <li>Three.js (3D)</li>
             <li>REST API</li>
             <li>MySQL</li>
             <li>HTML</li>
             <li>CSS</li>
             <li>JavaScript</li>
-            <li>Three.js (3D)</li>
           </ul>
           <p class="project-result">Provided an immersive travel experience with 3D visualization, improving user engagement and helping users explore destinations before booking tours.</p>
-          <a href="https://github.com/TranBaoDuy-hutech/DOAN_J2EE" target="_blank" rel="noopener noreferrer" class="project-link">View source on GitHub</a>
+          <a href="https://github.com/TranBaoDuy-hutech/DOAN_J2EE" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
         </article>
       </div>
-      <div class="col-md-6 col-lg-4" data-aos="fade-left" data-aos-delay="75">
+      <div class="col-md-6 col-lg-4">
         <article class="card p-4 h-100">
+          <div class="project-cover cinema-cover" aria-hidden="true">
+            <span class="cinema-play"></span>
+          </div>
           <h3>Online Movie Streaming Website</h3>
           <p class="project-period">01/2026 – 03/2026</p>
           <p class="project-description">Developed an online movie streaming website that allows users to browse movies by genre, search for films, watch trailers, and stream video content. The system includes user authentication, watch history tracking, and an admin dashboard for managing movies, categories, and users.</p>
@@ -1221,11 +1243,13 @@
             <li>Bootstrap</li>
           </ul>
           <p class="project-result">Delivered a scalable movie platform with efficient content management and an intuitive interface, improving user engagement and streaming accessibility.</p>
-          <a href="https://github.com/TranBaoDuy-hutech/movie-streaming-nodejs" target="_blank" rel="noopener noreferrer" class="project-link">View source on GitHub</a>
         </article>
       </div>
-      <div class="col-md-6 col-lg-4" data-aos="fade-left" data-aos-delay="150">
+      <div class="col-md-6 col-lg-4">
         <article class="card p-4 h-100">
+          <div class="project-cover">
+            <img src="images/tour-booking.webp" alt="" width="936" height="409" loading="lazy">
+          </div>
           <h3>Website Tour Booking System</h3>
           <p class="project-period">09/2024 – 11/2024</p>
           <p class="project-description">Developed a tour booking system allowing users to search and book tours, leave reviews, receive personalized tour suggestions, and interact with a customer support chatbox.</p>
@@ -1239,7 +1263,7 @@
             <li>JavaScript</li>
           </ul>
           <p class="project-result">Improved booking management and enhanced user experience through intelligent tour recommendations.</p>
-          <a href="https://github.com/TranBaoDuy-hutech/DOAN_LTWeb" target="_blank" rel="noopener noreferrer" class="project-link">View source on GitHub</a>
+          <a href="https://github.com/TranBaoDuy-hutech/DOAN_LTWeb" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
         </article>
       </div>
     </div>
@@ -1263,7 +1287,7 @@
               <li>Button</li>
             </ul>
             <p class="project-result">Automated inventory management, improved sales efficiency, reduced errors, and saved management time.</p>
-            <a href="https://github.com/TranBaoDuy-hutech/DOAN_WINDOWS" target="_blank" rel="noopener noreferrer" class="project-link">View source on GitHub</a>
+            <a href="https://github.com/TranBaoDuy-hutech/DOAN_WINDOWS" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
           </article>
         </div>
         <div class="col-md-6 col-lg-4">
@@ -1280,7 +1304,7 @@
               <li>JavaScript</li>
             </ul>
             <p class="project-result">Enabled users to search properties efficiently, with accurate price forecasts and tailored recommendations.</p>
-            <a href="https://github.com/TranBaoDuy-hutech/DACS_BDS" target="_blank" rel="noopener noreferrer" class="project-link">View source on GitHub</a>
+            <a href="https://github.com/TranBaoDuy-hutech/DACS_BDS" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
           </article>
         </div>
         <div class="col-md-6 col-lg-4">
@@ -1297,7 +1321,7 @@
               <li>Dart</li>
             </ul>
             <p class="project-result">Synchronized booking data with the web system and delivered live feedback updates to connected clients.</p>
-            <a href="https://github.com/TranBaoDuy-hutech/travelapp" target="_blank" rel="noopener noreferrer" class="project-link">View source on GitHub</a>
+            <a href="https://github.com/TranBaoDuy-hutech/travelapp" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
           </article>
         </div>
         <div class="col-md-6 col-lg-4">
@@ -1312,7 +1336,7 @@
               <li>WebGL/Three.js</li>
             </ul>
             <p class="project-result">Effectively promoted local tourism and provided an immersive user experience.</p>
-            <a href="https://github.com/TranBaoDuy-hutech/travelapp3d" target="_blank" rel="noopener noreferrer" class="project-link">View source on GitHub</a>
+            <a href="https://github.com/TranBaoDuy-hutech/DACN_travelapp3d" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
           </article>
         </div>
       </div>
@@ -1322,37 +1346,41 @@
   <!-- Skills Section -->
   <section id="skills">
     <div class="container">
-      <h2 class="fw-bold text-center" data-aos="fade-up">Technical Skills</h2>
+      <h2 class="fw-bold text-center">Technical Skills</h2>
 
       <!-- Programming Languages -->
       <div class="row mb-5">
         <div class="col-12">
-          <h4 class="text-danger" data-aos="fade-up">💻 Programming Languages</h4>
+          <h3 class="text-danger">💻 Programming Languages</h3>
           <div class="row g-4">
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Java</h6>
+                <i class="devicon-java-plain" aria-hidden="true"></i>
+                <h4>Java</h4>
                 <p class="mb-0">Spring Boot development</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>C#</h6>
+                <i class="devicon-csharp-plain" aria-hidden="true"></i>
+                <h4>C#</h4>
                 <p class="mb-0">.NET development</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>PHP</h6>
+                <i class="devicon-php-plain" aria-hidden="true"></i>
+                <h4>PHP</h4>
                 <p class="mb-0">MVC web development</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Python</h6>
+                <i class="devicon-python-plain" aria-hidden="true"></i>
+                <h4>Python</h4>
                 <p class="mb-0">Flask / FastAPI APIs</p>
               </div>
             </div>
@@ -1363,33 +1391,36 @@
       <!-- Backend Development -->
       <div class="row mb-5">
         <div class="col-12">
-          <h4 class="text-primary" data-aos="fade-up">⚙️ Backend Development</h4>
+          <h3 class="text-primary">⚙️ Backend Development</h3>
           <div class="row g-4">
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Spring Boot</h6>
+                <i class="devicon-spring-plain" aria-hidden="true"></i>
+                <h4>Spring Boot</h4>
                 <p class="mb-0">Java web framework</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>ASP.NET Core</h6>
+                <i class="devicon-dotnetcore-plain" aria-hidden="true"></i>
+                <h4>ASP.NET Core</h4>
                 <p class="mb-0">Web API & MVC</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Node.js</h6>
+                <i class="devicon-nodejs-plain" aria-hidden="true"></i>
+                <h4>Node.js</h4>
                 <p class="mb-0">Express.js backend</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>RESTful API</h6>
+                <h4>RESTful API</h4>
                 <p class="mb-0">API architecture</p>
               </div>
             </div>
@@ -1401,40 +1432,45 @@
       <!-- Frontend Development -->
       <div class="row mb-5">
         <div class="col-12">
-          <h4 class="text-success" data-aos="fade-up">🌐 Frontend Development</h4>
+          <h3 class="text-success">🌐 Frontend Development</h3>
           <div class="row g-4">
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>HTML</h6>
+                <i class="devicon-html5-plain" aria-hidden="true"></i>
+                <h4>HTML</h4>
                 <p class="mb-0">Web structure</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>CSS</h6>
+                <i class="devicon-css3-plain" aria-hidden="true"></i>
+                <h4>CSS</h4>
                 <p class="mb-0">Responsive design</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>JavaScript</h6>
+                <i class="devicon-javascript-plain" aria-hidden="true"></i>
+                <h4>JavaScript</h4>
                 <p class="mb-0">Frontend logic</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>React</h6>
+                <i class="devicon-react-plain" aria-hidden="true"></i>
+                <h4>React</h4>
                 <p class="mb-0">Component-based UI development</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Three.js</h6>
+                <i class="devicon-threejs-original" aria-hidden="true"></i>
+                <h4>Three.js</h4>
                 <p class="mb-0">3D web rendering</p>
               </div>
             </div>
@@ -1446,33 +1482,35 @@
       <!-- Mobile Development -->
       <div class="row mb-5">
         <div class="col-12">
-          <h4 class="text-warning" data-aos="fade-up">📱 Mobile Development</h4>
+          <h3 class="text-warning">📱 Mobile Development</h3>
           <div class="row g-4">
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Flutter</h6>
+                <i class="devicon-flutter-plain" aria-hidden="true"></i>
+                <h4>Flutter</h4>
                 <p class="mb-0">Cross-platform mobile</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Dart</h6>
+                <i class="devicon-dart-plain" aria-hidden="true"></i>
+                <h4>Dart</h4>
                 <p class="mb-0">Flutter programming</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Provider / Bloc</h6>
+                <h4>Provider / Bloc</h4>
                 <p class="mb-0">State management</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>REST API</h6>
+                <h4>REST API</h4>
                 <p class="mb-0">Mobile API integration</p>
               </div>
             </div>
@@ -1484,26 +1522,29 @@
       <!-- Database -->
       <div class="row mb-5">
         <div class="col-12">
-          <h4 class="text-info" data-aos="fade-up">🗄️ Database</h4>
+          <h3 class="text-info">🗄️ Database</h3>
           <div class="row g-4">
 
-            <div class="col-lg-4 col-md-6" data-aos="fade-up">
+            <div class="col-lg-4 col-md-6">
               <div class="skill-card">
-                <h6>SQL Server</h6>
+                <i class="devicon-microsoftsqlserver-plain" aria-hidden="true"></i>
+                <h4>SQL Server</h4>
                 <p class="mb-0">Microsoft database</p>
               </div>
             </div>
 
-            <div class="col-lg-4 col-md-6" data-aos="fade-up">
+            <div class="col-lg-4 col-md-6">
               <div class="skill-card">
-                <h6>MySQL</h6>
+                <i class="devicon-mysql-plain" aria-hidden="true"></i>
+                <h4>MySQL</h4>
                 <p class="mb-0">Relational database</p>
               </div>
             </div>
 
-            <div class="col-lg-4 col-md-6" data-aos="fade-up">
+            <div class="col-lg-4 col-md-6">
               <div class="skill-card">
-                <h6>PostgreSQL</h6>
+                <i class="devicon-postgresql-plain" aria-hidden="true"></i>
+                <h4>PostgreSQL</h4>
                 <p class="mb-0">Advanced database</p>
               </div>
             </div>
@@ -1515,40 +1556,45 @@
       <!-- Development Tools -->
       <div class="row mb-5">
         <div class="col-12">
-          <h4 class="text-secondary" data-aos="fade-up">🛠️ Development Tools</h4>
+          <h3 class="text-secondary">🛠️ Development Tools</h3>
           <div class="row g-4">
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>VS Code</h6>
+                <i class="devicon-vscode-plain" aria-hidden="true"></i>
+                <h4>VS Code</h4>
                 <p class="mb-0">Code editor</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>IntelliJ IDEA</h6>
+                <i class="devicon-intellij-plain" aria-hidden="true"></i>
+                <h4>IntelliJ IDEA</h4>
                 <p class="mb-0">Java & Spring Boot IDE</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Visual Studio</h6>
+                <i class="devicon-visualstudio-plain" aria-hidden="true"></i>
+                <h4>Visual Studio</h4>
                 <p class="mb-0">.NET IDE</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Android Studio</h6>
+                <i class="devicon-androidstudio-plain" aria-hidden="true"></i>
+                <h4>Android Studio</h4>
                 <p class="mb-0">Mobile development</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Git / GitHub</h6>
+                <i class="devicon-git-plain" aria-hidden="true"></i>
+                <h4>Git / GitHub</h4>
                 <p class="mb-0">Version control</p>
               </div>
             </div>
@@ -1560,33 +1606,37 @@
       <!-- Design & Testing -->
       <div class="row mb-5">
         <div class="col-12">
-          <h4 class="text-dark" data-aos="fade-up">🎨 Design & Testing</h4>
+          <h3 class="text-dark">🎨 Design & Testing</h3>
           <div class="row g-4">
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Figma</h6>
+                <i class="devicon-figma-plain" aria-hidden="true"></i>
+                <h4>Figma</h4>
                 <p class="mb-0">UI/UX design</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Canva</h6>
+                <i class="devicon-canva-plain" aria-hidden="true"></i>
+                <h4>Canva</h4>
                 <p class="mb-0">Design tool</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Postman</h6>
+                <i class="devicon-postman-plain" aria-hidden="true"></i>
+                <h4>Postman</h4>
                 <p class="mb-0">API testing</p>
               </div>
             </div>
 
-            <div class="col-lg-3 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Swagger</h6>
+                <i class="devicon-swagger-plain" aria-hidden="true"></i>
+                <h4>Swagger</h4>
                 <p class="mb-0">API documentation</p>
               </div>
             </div>
@@ -1598,41 +1648,41 @@
       <!-- Soft Skills -->
       <div class="row">
         <div class="col-12">
-          <h4 class="text-secondary" data-aos="fade-up">💼 Professional Skills</h4>
+          <h3 class="text-secondary">💼 Professional Skills</h3>
           <div class="row g-4">
-            <div class="col-lg-2 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-2 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Teamwork</h6>
+                <h4>Teamwork</h4>
                 <p class="mb-0">Collaboration</p>
               </div>
             </div>
-            <div class="col-lg-2 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-2 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Communication</h6>
+                <h4>Communication</h4>
                 <p class="mb-0">Interpersonal</p>
               </div>
             </div>
-            <div class="col-lg-2 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-2 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Management</h6>
+                <h4>Management</h4>
                 <p class="mb-0">Organization</p>
               </div>
             </div>
-            <div class="col-lg-2 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-2 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Self-learning</h6>
+                <h4>Self-learning</h4>
                 <p class="mb-0">Adaptability</p>
               </div>
             </div>
-            <div class="col-lg-2 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-2 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>Problem Solving</h6>
+                <h4>Problem Solving</h4>
                 <p class="mb-0">Analysis</p>
               </div>
             </div>
-            <div class="col-lg-2 col-md-4 col-sm-6" data-aos="fade-up">
+            <div class="col-lg-2 col-md-4 col-sm-6">
               <div class="skill-card">
-                <h6>MS Office</h6>
+                <h4>MS Office</h4>
                 <p class="mb-0">Productivity</p>
               </div>
             </div>
@@ -1646,41 +1696,41 @@
   <!-- Certificates Section -->
   <section id="certificates">
     <div class="container">
-      <h2 class="fw-bold text-center" data-aos="fade-up">Certificates & Achievements</h2>
+      <h2 class="fw-bold text-center">Certificates & Achievements</h2>
       <div class="row g-4">
-        <div class="col-lg-4 col-md-6" data-aos="zoom-in">
+        <div class="col-lg-4 col-md-6">
           <div class="card p-4 h-100 text-center">
-            <h6 class="mb-3">Parkinson Detection From Voice Data</h6>
+            <h3 class="mb-3">Parkinson Detection From Voice Data</h3>
             <p class="text-muted mb-3">IBM Skills Network – Cognitive Class<br><small>September 2024</small></p>
             <a href="https://courses.cognitiveclass.ai/certificates/005ea97b440e483d8e10823531ea16e0" target="_blank" rel="noopener noreferrer"
               class="btn btn-warning btn-sm">View Credential</a>
           </div>
         </div>
-        <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="0">
+        <div class="col-lg-4 col-md-6">
           <div class="card p-4 h-100 text-center">
-            <h6 class="mb-3">Parkinson Detector App Deployment</h6>
+            <h3 class="mb-3">Parkinson Detector App Deployment</h3>
             <p class="text-muted mb-3">iBest Workshop, IBM Skills Network<br><small>September 2024</small></p>
             <a href="https://courses.cognitiveclass.ai/certificates/a67d732e32db4d2da2eda3560cbd5e8e" target="_blank" rel="noopener noreferrer"
               class="btn btn-warning btn-sm">View Credential</a>
           </div>
         </div>
-        <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="75">
+        <div class="col-lg-4 col-md-6">
           <div class="card p-4 h-100 text-center">
-            <h6 class="mb-3">Cancer Image Detection With PyTorch</h6>
+            <h3 class="mb-3">Cancer Image Detection With PyTorch</h3>
             <p class="text-muted mb-3">iBest Workshop, IBM Skills Network<br><small>September 2024</small></p>
             <a href="https://courses.cognitiveclass.ai/certificates/d0989f2a370e438f8bc60f76d4da5e16" target="_blank" rel="noopener noreferrer"
               class="btn btn-warning btn-sm">View Credential</a>
           </div>
         </div>
-        <div class="col-lg-6" data-aos="zoom-in" data-aos-delay="150">
+        <div class="col-lg-6">
           <div class="card p-4 h-100 text-center">
-            <h6 class="mb-3">CEF B1 Certificate</h6>
+            <h3 class="mb-3">CEF B1 Certificate</h3>
             <p class="text-muted mb-0">Ho Chi Minh City University of Technology (HUTECH)</p>
           </div>
         </div>
-        <div class="col-lg-6" data-aos="zoom-in" data-aos-delay="0">
+        <div class="col-lg-6">
           <div class="card p-4 h-100 text-center">
-            <h6 class="mb-3">Communication and Teamwork Skills</h6>
+            <h3 class="mb-3">Communication and Teamwork Skills</h3>
             <p class="text-muted mb-0">Ho Chi Minh City University of Technology (HUTECH)</p>
           </div>
         </div>
@@ -1691,55 +1741,55 @@
   <!-- Contact Section -->
   <section id="contact">
     <div class="container text-center">
-      <h2 class="fw-bold mb-4" data-aos="fade-up">Let's Connect</h2>
-      <p class="mb-5 fs-5" style="color: rgba(255, 255, 255, 0.8);">Feel free to reach out for collaborations or just a
-        friendly hello</p>
+      <h2 class="fw-bold mb-4">Let's Connect</h2>
+      <p class="contact-lead">Have a project or a role in mind? Tell me what you're building.</p>
+      <a class="contact-action" href="mailto:baoduy10072004@gmail.com">Email me</a>
       <div class="row justify-content-center">
         <div class="col-lg-10">
           <div class="row g-4">
-            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="0">
+            <div class="col-md-6 col-lg-4">
               <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h5>📧 Email</h5>
+                <h3>📧 Email</h3>
                 <p><a href="mailto:baoduy10072004@gmail.com" class="contact-link">baoduy10072004@gmail.com</a></p>
               </div>
             </div>
-            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="75">
+            <div class="col-md-6 col-lg-4">
               <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h5>💻 GitHub</h5>
+                <h3>💻 GitHub</h3>
                 <p><a href="https://github.com/TranBaoDuy-hutech" target="_blank" rel="noopener noreferrer"
                     class="contact-link">github.com/TranBaoDuy-hutech</a></p>
               </div>
             </div>
-            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="150">
+            <div class="col-md-6 col-lg-4">
               <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h5>💼 LinkedIn</h5>
+                <h3>💼 LinkedIn</h3>
                 <p><a href="https://linkedin.com/in/tranbao-duy" target="_blank" rel="noopener noreferrer"
                     class="contact-link">linkedin.com/in/tranbao-duy</a></p>
               </div>
             </div>
-            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="0">
+            <div class="col-md-6 col-lg-4">
               <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h5>📱 Phone</h5>
+                <h3>📱 Phone</h3>
                 <p><a href="tel:0329810650" class="contact-link">0329810650</a></p>
               </div>
             </div>
-            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="75">
+            <div class="col-md-6 col-lg-4">
               <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h5>📘 Facebook</h5>
+                <h3>📘 Facebook</h3>
                 <p><a href="https://www.facebook.com/tranbaoduy.1007" target="_blank" rel="noopener noreferrer"
                     class="contact-link">facebook.com/tranbaoduy.1007</a></p>
               </div>
             </div>
-            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="150">
+            <div class="col-md-6 col-lg-4">
               <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h5>📸 Instagram</h5>
+                <h3>📸 Instagram</h3>
                 <p><a href="https://www.instagram.com/tranbaoduy.1007" target="_blank" rel="noopener noreferrer"
                     class="contact-link">instagram.com/tranbaoduy.1007</a></p>
               </div>
             </div>
-            <div class="col-12" data-aos="fade-up" data-aos-delay="0">
+            <div class="col-12">
               <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h5>📍 Address</h5>
+                <h3>📍 Address</h3>
                 <p class="mb-0">104, 179 Street, Tang Nhon Phu Ward<br>Ho Chi Minh City, Vietnam</p>
               </div>
             </div>
@@ -1748,9 +1798,10 @@
       </div>
     </div>
   </section>
+  </main>
   <!-- Footer -->
   <footer>
-    <div class="container" data-aos="fade-up" data-aos-offset="0">
+    <div class="container">
       <p class="mb-2">&copy; 2026 TRAN BAO DUY. All rights reserved.</p>
       <p class="mb-0">Designed & Developed by Tran Bao Duy</p>
     </div>
@@ -1761,27 +1812,8 @@
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
   <script src="language.js"></script>
   <script src="premium.js"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-
-      // Initialize AOS
-      if (window.AOS && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        window.AOS.init({
-          duration: 650,
-          once: true,
-          offset: 100,
-          easing: 'ease-out-cubic'
-        });
-      } else {
-        document.querySelectorAll('[data-aos]').forEach(element => element.removeAttribute('data-aos'));
-      }
-
-    });
-
-  </script>
 </body>
 
 </html>

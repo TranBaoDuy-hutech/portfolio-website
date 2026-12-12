@@ -24,7 +24,7 @@ The website presents professional experience, technical skills, selected project
 | Styling | CSS3 |
 | Interactivity | Vanilla JavaScript |
 | UI framework | Bootstrap 5.3.2 |
-| Scroll animations | AOS 2.3.4 |
+| Scroll animations | Intersection Observer and CSS |
 | Typography | Google Fonts — Inter |
 
 The project is a static website. It does not require a backend, database, package manager, or build step to run.
@@ -40,9 +40,10 @@ portfolio/
 ├── premium.js              # Scroll progress and copy-email interactions
 ├── TRANBAODUY_DEV_CV.pdf   # Downloadable CV
 ├── images/
-│   ├── BDUY.jpg            # Profile image used by the page
-│   ├── BDUY1.png           # Additional portfolio image asset
-│   └── BDUY2.jpg           # Additional portfolio image asset
+│   ├── duy-360.webp        # Small portrait
+│   ├── duy-720.webp        # High-resolution portrait
+│   ├── social-preview.jpg  # Social sharing image
+│   └── ...                 # Icons, original portraits and project covers
 └── README.md
 ```
 
@@ -101,7 +102,7 @@ Edit `styles.css` for the main layout, responsive behavior, and Premium Dark Tec
 
 ### Update profile image and CV
 
-- Replace `images/BDUY.jpg` to change the hero avatar. Keep the filename or update the image path in `index.html`.
+- Update both square WebP portraits and the 1200 × 630 social preview when changing the profile photo. When changing the public URL, update the canonical and Open Graph URLs in `index.html`.
 - Replace `TRANBAODUY_DEV_CV.pdf` to update the downloadable CV. Keep the filename or update the corresponding link in `index.html`.
 
 ### Additional interactions
@@ -113,7 +114,7 @@ Edit `styles.css` for the main layout, responsive behavior, and Premium Dark Tec
 The page loads these resources from CDNs:
 
 - [Bootstrap 5.3.2](https://getbootstrap.com/)
-- [AOS 2.3.4](https://michalsnik.github.io/aos/)
+- [Devicon](https://devicon.dev/) for technology icons near the skills section.
 - [Google Fonts — Inter](https://fonts.google.com/specimen/Inter)
 
 An internet connection is required for these external resources to load. The local HTML, CSS, JavaScript, images, and CV remain in this repository.
