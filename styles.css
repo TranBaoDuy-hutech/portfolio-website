@@ -1719,8 +1719,6 @@ footer {
 @media (max-width: 575.98px) {
   .hero-avatar { min-height: 470px; }
   .hero-avatar .avatar-circle { width: 185px; height: 185px; }
-  #hero .skills-orbit { --inner-track: var(--mobile-orbit-radius); }
-  #hero .skills-orbit::after { display: none; }
 }
 
 /* Portfolio content layout */
@@ -2083,14 +2081,6 @@ footer p {
 @media (prefers-reduced-motion: no-preference) {
   #hero .orbit-skill:nth-child(n + 13) { display: none; }
 }
-@media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
-  #hero .skills-orbit { --orbit-count: 8; }
-  #hero .orbit-skill:nth-child(n + 9) { display: none; }
-}
-@media (max-width: 359.98px) and (prefers-reduced-motion: no-preference) {
-  #hero .skills-orbit { --orbit-count: 6; }
-  #hero .orbit-skill:nth-child(n + 7) { display: none; }
-}
 
 /* Keep project actions visible and give keyboard focus the same card highlight. */
 #projects .card:focus-within {
@@ -2106,25 +2096,63 @@ footer p {
 @media (hover: none), (prefers-reduced-motion: reduce) {
   #projects .card:hover { transform: none; }
 }
-@media (max-width: 575.98px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
   #hero .hero-avatar {
-    --mobile-orbit-radius: clamp(70px, calc(50vw - 64px), 168px);
-    container-type: inline-size;
-    min-height: calc(var(--mobile-orbit-radius) * 2 + 42px);
+    --outer-track: min(214px, 50vw - 48px);
+    --track-gap: 76px;
+    --inner-track: calc(var(--outer-track) - var(--track-gap));
+    min-height: calc(var(--outer-track) * 2 + 46px);
     padding: 0;
   }
+  #hero .skills-orbit {
+    --outer-track: inherit;
+    --inner-track: inherit;
+  }
   #hero .hero-avatar .avatar-circle {
-    width: clamp(96px, 36vw, 185px);
-    height: clamp(96px, 36vw, 185px);
+    width: calc(2 * var(--inner-track) - 70px);
+    height: auto;
+    aspect-ratio: 1;
+    padding: 4px;
   }
+  /* Odd positions 1–9 form the inner ring. The last two join the outer ring. */
   #hero .orbit-skill {
+    --orbit-count: 7;
+    --orbit-radius: var(--outer-track);
+    --orbit-duration: 40s;
+    --slot: calc((var(--i) - 1) / 2);
+    animation-delay: calc(-1 * var(--slot) * var(--orbit-duration) / var(--orbit-count));
+    animation-direction: reverse;
+    border-color: #a78bfa70;
+    color: #ece5ff;
+    padding: 4px 6px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  #hero .orbit-skill:nth-child(11) { --slot: 5; }
+  #hero .orbit-skill:nth-child(12) { --slot: 6; }
+  #hero .orbit-skill:nth-child(odd):nth-child(-n + 9) {
+    --orbit-count: 5;
     --orbit-radius: var(--inner-track);
+    --orbit-duration: 30s;
+    --slot: calc(var(--i) / 2);
+    animation-direction: normal;
+    border-color: #67e8f970;
+    color: #d8faff;
   }
-  @supports (width: 1cqi) {
-    #hero .skills-orbit {
-      --inner-track: max(0px, min(var(--mobile-orbit-radius), calc(50cqi - 48px)));
-    }
+}
+@media (max-width: 479.98px) and (prefers-reduced-motion: no-preference) {
+  #hero .hero-avatar {
+    --outer-track: min(174px, 50vw - 34px);
+    --track-gap: 61px;
   }
+  #hero .hero-avatar .avatar-circle { width: calc(2 * var(--inner-track) - 64px); }
+  #hero .orbit-skill { padding: 4px; }
+  #hero .orbit-skill span { display: none; }
+}
+@media (max-width: 349.98px) and (prefers-reduced-motion: no-preference) {
+  #hero .hero-avatar { --track-gap: 56px; }
+  #hero .hero-avatar .avatar-circle { width: calc(2 * var(--inner-track) - 58px); }
+  #hero .orbit-skill { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #hero .hero-avatar {
