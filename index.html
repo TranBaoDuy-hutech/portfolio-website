@@ -1036,6 +1036,37 @@
 </head>
 
 <body>
+  <div class="ambient" aria-hidden="true">
+    <svg viewBox="0 0 1440 720" preserveAspectRatio="none" focusable="false">
+      <defs>
+        <linearGradient id="wave-ink">
+          <stop stop-color="#54ebff" stop-opacity=".58"/>
+          <stop offset=".36" stop-color="#67deff" stop-opacity=".07"/>
+          <stop offset=".62" stop-color="#889bff" stop-opacity=".08"/>
+          <stop offset="1" stop-color="#b599ff" stop-opacity=".64"/>
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#wave-ink)">
+        <path d="M0 155 C420 815 930 45 1440 540"/>
+        <path d="M0 180 C420 785 930 72 1440 506"/>
+        <path id="wave-upper" pathLength="100" d="M0 205 C420 755 930 99 1440 472"/>
+        <path d="M0 230 C420 725 930 126 1440 438"/>
+        <path d="M0 255 C420 695 930 153 1440 404"/>
+        <path d="M0 280 C420 665 930 180 1440 370"/>
+        <path d="M0 305 C420 635 930 207 1440 336"/>
+        <path d="M0 330 C420 605 930 234 1440 302"/>
+        <path d="M0 355 C420 575 930 261 1440 268"/>
+        <path id="wave-lower" pathLength="100" d="M0 380 C420 545 930 288 1440 234"/>
+        <path d="M0 405 C420 515 930 315 1440 200"/>
+        <path d="M0 430 C420 485 930 342 1440 166"/>
+      </g>
+      <g class="wave-signals" fill="none" stroke-linecap="round">
+        <use href="#wave-upper" stroke="#83f5ff"/>
+        <use href="#wave-lower" stroke="#ceb6ff"/>
+      </g>
+    </svg>
+    <div class="cursor-light"></div>
+  </div>
   <div id="reading-progress" aria-hidden="true"></div>
 
   <!-- Navbar -->
@@ -1197,13 +1228,19 @@
   <section id="projects" class="container">
     <h2 class="fw-bold text-center">Featured Projects</h2>
     <dialog id="project-dialog" aria-labelledby="project-title">
-      <form method="dialog">
-        <button class="dialog-close" aria-label="Close">×</button>
+      <form method="dialog" class="project-toolbar">
+        <button type="button" class="project-prev" aria-label="Previous project">←</button>
+        <span class="project-counter"></span>
+        <button type="button" class="project-next" aria-label="Next project">→</button>
+        <button class="dialog-close" aria-label="Close" autofocus>×</button>
+        <span class="visually-hidden project-announcement" role="status"></span>
       </form>
-      <div class="project-detail"></div>
+      <div class="project-viewport">
+        <div class="project-detail"></div>
+      </div>
     </dialog>
     <div class="row g-4 featured-projects">
-      <div class="col-md-6 col-lg-4">
+      <div class="col-md-6">
         <article class="card p-4 h-100">
           <div class="project-cover">
             <img src="images/tourism-3d.webp" alt="" width="1160" height="647" loading="lazy">
@@ -1224,28 +1261,7 @@
           <a href="https://github.com/TranBaoDuy-hutech/DOAN_J2EE" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
         </article>
       </div>
-      <div class="col-md-6 col-lg-4">
-        <article class="card p-4 h-100">
-          <div class="project-cover cinema-cover" aria-hidden="true">
-            <span class="cinema-play"></span>
-          </div>
-          <h3>Online Movie Streaming Website</h3>
-          <p class="project-period">01/2026 – 03/2026</p>
-          <p class="project-description">Developed an online movie streaming website that allows users to browse movies by genre, search for films, watch trailers, and stream video content. The system includes user authentication, watch history tracking, and an admin dashboard for managing movies, categories, and users.</p>
-          <ul class="project-stack">
-            <li>Node.js</li>
-            <li>Express.js</li>
-            <li>MySQL</li>
-            <li>RESTful API</li>
-            <li>HTML</li>
-            <li>CSS</li>
-            <li>JavaScript</li>
-            <li>Bootstrap</li>
-          </ul>
-          <p class="project-result">Delivered a scalable movie platform with efficient content management and an intuitive interface, improving user engagement and streaming accessibility.</p>
-        </article>
-      </div>
-      <div class="col-md-6 col-lg-4">
+      <div class="col-md-6">
         <article class="card p-4 h-100">
           <div class="project-cover">
             <img src="images/tour-booking.webp" alt="" width="936" height="409" loading="lazy">
@@ -1264,6 +1280,45 @@
           </ul>
           <p class="project-result">Improved booking management and enhanced user experience through intelligent tour recommendations.</p>
           <a href="https://github.com/TranBaoDuy-hutech/DOAN_LTWeb" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
+        </article>
+      </div>
+      <div class="col-md-6">
+        <article class="card p-4 h-100">
+          <div class="project-cover">
+            <img src="images/e-highschool.svg" alt="" width="640" height="360" loading="lazy">
+          </div>
+          <h3>e-HighSchool</h3>
+          <p class="project-period">2026</p>
+          <p class="project-description">This Flutter app gives students, teachers and administrators separate views. Teachers enter grades by class and subject, students check their results and exam schedules, and administrators manage classes and timetables.</p>
+          <ul class="project-stack">
+            <li>Flutter</li>
+            <li>Dart</li>
+            <li>FastAPI</li>
+            <li>Cloud Firestore</li>
+          </ul>
+          <p class="project-result">Students can check a grade and message their teacher about it in the same app. Cloud Firestore updates the conversation in real time.</p>
+          <a href="https://github.com/minhchasnh290204/e-HighSchool" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
+        </article>
+      </div>
+      <div class="col-md-6">
+        <article class="card p-4 h-100">
+          <div class="project-cover cinema-cover" aria-hidden="true">
+            <span class="cinema-play"></span>
+          </div>
+          <h3>Online Movie Streaming Website</h3>
+          <p class="project-period">01/2026 – 03/2026</p>
+          <p class="project-description">Developed an online movie streaming website that allows users to browse movies by genre, search for films, watch trailers, and stream video content. The system includes user authentication, watch history tracking, and an admin dashboard for managing movies, categories, and users.</p>
+          <ul class="project-stack">
+            <li>Node.js</li>
+            <li>Express.js</li>
+            <li>MySQL</li>
+            <li>RESTful API</li>
+            <li>HTML</li>
+            <li>CSS</li>
+            <li>JavaScript</li>
+            <li>Bootstrap</li>
+          </ul>
+          <p class="project-result">Delivered a scalable movie platform with efficient content management and an intuitive interface, improving user engagement and streaming accessibility.</p>
         </article>
       </div>
     </div>
@@ -1808,7 +1863,9 @@
   </footer>
 
   <!-- Scroll to top button -->
-  <button type="button" class="scroll-top" id="scrollTop" aria-label="Back to top"></button>
+  <button type="button" class="scroll-top" id="scrollTop" aria-label="Back to top">
+    <svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" pathLength="1"/></svg>
+  </button>
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

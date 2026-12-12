@@ -56,16 +56,22 @@ document.addEventListener('DOMContentLoaded', () => {
       result: 'Khách có thể tham quan điểm đến trong không gian 3D trước khi quyết định đặt tour.'
     },
     {
-      en: 'Browse movies by genre, watch trailers and revisit viewing history.',
-      vi: 'Tìm phim theo thể loại, xem trailer và tra cứu lịch sử xem.',
-      description: 'Mình xây dựng tính năng đăng nhập, tìm kiếm, xem phim trực tuyến và lưu lịch sử xem. Trang quản trị cho phép quản lý phim, thể loại và tài khoản.',
-      result: 'Người xem có thể tìm lại phim đã xem. Quản trị viên cập nhật nội dung trong cùng một hệ thống.'
-    },
-    {
       en: 'Find tours with personalized suggestions and built-in chat support.',
       vi: 'Tìm tour theo gợi ý cá nhân và trò chuyện với bộ phận hỗ trợ.',
       description: 'Mình phát triển hệ thống tìm kiếm, đặt và đánh giá tour với ASP.NET Core, SQL Server và tính năng trò chuyện hỗ trợ khách hàng.',
       result: 'Hệ thống gợi ý các tour phù hợp để khách dễ lựa chọn và quản lý đặt chỗ.'
+    },
+    {
+      en: 'Check grades, view exam schedules and chat with teachers in a Flutter app.',
+      vi: 'Xem điểm, tra lịch thi và nhắn tin với giáo viên trên ứng dụng Flutter.',
+      description: 'Ứng dụng Flutter có giao diện riêng cho học sinh, giáo viên và quản trị viên. Giáo viên nhập điểm theo lớp và môn học. Học sinh xem kết quả và lịch thi. Quản trị viên quản lý lớp học và thời khóa biểu.',
+      result: 'Học sinh có thể xem điểm và nhắn tin hỏi giáo viên ngay trong ứng dụng. Cloud Firestore cập nhật tin nhắn theo thời gian thực.'
+    },
+    {
+      en: 'Browse movies by genre, watch trailers and revisit viewing history.',
+      vi: 'Tìm phim theo thể loại, xem trailer và tra cứu lịch sử xem.',
+      description: 'Mình xây dựng tính năng đăng nhập, tìm kiếm, xem phim trực tuyến và lưu lịch sử xem. Trang quản trị cho phép quản lý phim, thể loại và tài khoản.',
+      result: 'Người xem có thể tìm lại phim đã xem. Quản trị viên cập nhật nội dung trong cùng một hệ thống.'
     },
     {
       en: 'Manage stock, customers, invoices and sales reports in one desktop app.',
@@ -125,6 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (open) open.textContent = isVi ? 'Chi tiết' : 'Details';
     });
     document.querySelector('.dialog-close').setAttribute('aria-label', isVi ? 'Đóng' : 'Close');
+    document.querySelector('.project-prev').setAttribute('aria-label', isVi ? 'Dự án trước' : 'Previous project');
+    document.querySelector('.project-next').setAttribute('aria-label', isVi ? 'Dự án tiếp theo' : 'Next project');
     document.querySelectorAll('#certificates .btn').forEach(x => x.textContent = isVi ? vi.certButton : 'View Credential');
     document.querySelector('.contact-lead').textContent = isVi ? vi.contactLead : "Have a project or a role in mind? Tell me what you're building.";
     document.querySelector('.contact-action').textContent = isVi ? 'Gửi email' : 'Email me';
@@ -134,7 +142,8 @@ document.addEventListener('DOMContentLoaded', () => {
     footerPs.forEach((x,i) => x.innerHTML = isVi ? vi.footer[i] : originalFooter[i]);
     button.textContent = isVi ? 'EN' : 'VI';
     button.setAttribute('aria-label', isVi ? 'EN – Switch to English' : 'VI – Chuyển sang tiếng Việt');
-    document.querySelector('.projects-expand-label').textContent = isVi ? 'Xem thêm 4 dự án' : 'Show 4 more projects';
+    const count = document.querySelectorAll('.more-projects article').length;
+    document.querySelector('.projects-expand-label').textContent = isVi ? `Xem thêm ${count} dự án` : `Show ${count} more projects`;
     document.querySelector('.projects-collapse-label').textContent = isVi ? 'Thu gọn dự án' : 'Show fewer projects';
     document.querySelector('.navbar-toggler').setAttribute('aria-label', isVi ? 'Menu điều hướng' : 'Toggle navigation');
     document.querySelector('#scrollTop').setAttribute('aria-label', isVi ? 'Về đầu trang' : 'Back to top');
