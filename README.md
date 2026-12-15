@@ -11,10 +11,14 @@ The website presents professional experience, technical skills, selected project
 - Hero section with animated technology orbit around the profile avatar.
 - About, Experience, Skills, Projects, Certificates, and Contact sections.
 - The Projects section displays four featured projects and can expand to show four more.
+- The featured gallery supports swiping, arrow keys and 2× zoom. Captions distinguish screenshots from illustrations.
+- Featured cards use device frames while the gallery displays the original artwork.
+- Dark mode is the default. The sun/moon switch saves the selected theme in the browser.
+- The skills filter starts on Backend and includes an All option for the full list.
 - Downloadable CV in PDF format.
 - Scroll progress indicator and subtle hover / motion effects.
 - Copy-email shortcut when the browser supports the Clipboard API.
-- Reduced-motion support for visitors who prefer less animation.
+- Animations respect the system reduced-motion preference.
 
 ## Technology Stack
 

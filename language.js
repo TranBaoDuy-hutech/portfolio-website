@@ -6,10 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
     nav: ['Giới thiệu', 'Kinh nghiệm', 'Dự án', 'Kỹ năng', 'Chứng chỉ', 'Liên hệ'],
     headings: ['Về tôi', 'Kinh nghiệm làm việc', 'Kỹ năng chuyên môn', 'Dự án tiêu biểu', 'Chứng chỉ & Thành tựu', 'Kết nối với tôi'],
     intro: 'Xin chào, tôi là',
-    hero: 'Mình phát triển ứng dụng web và di động, xây dựng REST API và kết nối giao diện với cơ sở dữ liệu quan hệ.',
     projectButton: 'Xem dự án',
     resume: 'Xem CV',
-    about: '<p>Tôi là <strong>kỹ sư Công nghệ thông tin, chuyên ngành Kỹ thuật phần mềm</strong> tại Trường Đại học Công nghệ TP. Hồ Chí Minh (HUTECH), có kinh nghiệm thực tế phát triển ứng dụng web và di động full-stack. Nền tảng kỹ thuật của tôi bao gồm Java Spring Boot, ASP.NET Core, Node.js, React, PHP MVC, Flutter và Python (Flask/FastAPI), cùng kinh nghiệm thiết kế, tích hợp RESTful API và làm việc với các hệ quản trị cơ sở dữ liệu quan hệ như SQL Server, MySQL và PostgreSQL.</p><p>Tôi đã hoàn thành <strong>hơn 4 dự án từ đầu đến cuối</strong> thuộc các lĩnh vực đặt tour, quản lý bất động sản, ứng dụng du lịch di động và website du lịch 3D. Qua đó, tôi tích lũy kinh nghiệm về quản lý cơ sở dữ liệu, tích hợp API, học máy, chức năng thời gian thực và trực quan hóa 3D.</p><p>Tôi yêu thích xây dựng các giải pháp phần mềm đáng tin cậy, có khả năng mở rộng và lấy người dùng làm trọng tâm. Với khả năng giải quyết vấn đề, thích nghi và tinh thần học hỏi liên tục, tôi mong muốn phát triển trở thành <strong>Full-Stack Developer</strong> và đóng góp vào những sản phẩm có giá trị trong môi trường kỹ thuật hợp tác.</p>',
+    about: '<p>Tôi là <strong>kỹ sư Công nghệ thông tin, chuyên ngành Kỹ thuật phần mềm</strong> tại Trường Đại học Công nghệ TP. Hồ Chí Minh (HUTECH), có kinh nghiệm thực tế phát triển ứng dụng web và di động full-stack. Nền tảng kỹ thuật của tôi bao gồm Java Spring Boot, ASP.NET Core, Node.js, React, PHP MVC, Flutter và Python (Flask/FastAPI), cùng kinh nghiệm thiết kế, tích hợp RESTful API và làm việc với các hệ quản trị cơ sở dữ liệu quan hệ như SQL Server, MySQL và PostgreSQL.</p><p>Portfolio này giới thiệu <strong>8 dự án</strong>, gồm ứng dụng quản lý trường học bằng Flutter, nền tảng xem phim, phần mềm bất động sản và các tour tham quan 3D. Qua đó, tôi tích lũy kinh nghiệm về quản lý cơ sở dữ liệu, tích hợp API, học máy, chức năng thời gian thực và trực quan hóa 3D.</p><p>Tôi yêu thích xây dựng các giải pháp phần mềm đáng tin cậy, có khả năng mở rộng và lấy người dùng làm trọng tâm. Với khả năng giải quyết vấn đề, thích nghi và tinh thần học hỏi liên tục, tôi mong muốn phát triển trở thành <strong>Full-Stack Developer</strong> và đóng góp vào những sản phẩm có giá trị trong môi trường kỹ thuật hợp tác.</p>',
     experienceBullets: [
       'Phát triển và bảo trì các chức năng của ứng dụng web nội bộ bằng ASP.NET Core và Node.js, tuân theo kiến trúc hệ thống và quy ước hiện có của dự án.',
       'Triển khai chức năng backend, nghiệp vụ và các RESTful API endpoint để hỗ trợ quy trình ứng dụng và tích hợp frontend.',
@@ -37,7 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
     nav: nav.map(x => x.textContent),
     headings: headings.map(s => document.querySelector(s)?.innerHTML || ''),
     intro: document.querySelector('.intro')?.innerHTML || '',
-    hero: document.querySelector('#hero .hero-content > p.fs-5')?.innerHTML || '',
     about: document.querySelector('#about .about-copy')?.innerHTML || ''
   };
   const originalExpBullets = [...document.querySelectorAll('.experience-card li')].map(x => x.textContent);
@@ -110,7 +108,6 @@ document.addEventListener('DOMContentLoaded', () => {
     nav.forEach((x, i) => x.textContent = isVi ? vi.nav[i] : originalState.nav[i]);
     headings.forEach((s, i) => { const el = document.querySelector(s); if (el) el.innerHTML = isVi ? vi.headings[i] : originalState.headings[i]; });
     document.querySelector('.intro').textContent = isVi ? vi.intro : originalState.intro;
-    document.querySelector('#hero .hero-content > p.fs-5').innerHTML = isVi ? vi.hero : originalState.hero;
     document.querySelector('#about .about-copy').innerHTML = isVi ? vi.about : originalState.about;
     document.querySelector('.btn-contact').textContent = isVi ? vi.projectButton : 'View projects';
     document.querySelector('.btn-download').textContent = isVi ? vi.resume : 'View CV';
@@ -148,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('.navbar-toggler').setAttribute('aria-label', isVi ? 'Menu điều hướng' : 'Toggle navigation');
     document.querySelector('#scrollTop').setAttribute('aria-label', isVi ? 'Về đầu trang' : 'Back to top');
     document.documentElement.lang = isVi ? 'vi' : 'en';
+    document.dispatchEvent(new Event('portfolio-language'));
     language = lang;
     localStorage.setItem('portfolio-language', lang);
   }

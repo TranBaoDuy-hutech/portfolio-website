@@ -8,6 +8,14 @@
   <meta name="description" content="Explore Tran Bao Duy’s web and mobile projects, REST APIs and software engineering experience, from 3D tourism to online booking.">
   <meta name="author" content="TRAN BAO DUY">
   <meta name="theme-color" content="#09162b">
+  <script>
+    try {
+      if (localStorage.getItem('portfolio-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f1f7ff';
+      }
+    } catch {}
+  </script>
   <link rel="canonical" href="https://tranbaoduy-hutech.github.io/portfolio-website/">
   <link rel="icon" type="image/png" sizes="48x48" href="images/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
@@ -1074,6 +1082,12 @@
     <div class="container">
       <a class="navbar-brand" href="#hero">BAO DUY</a>
       <div class="navbar-actions">
+        <button type="button" id="themeToggle" aria-label="Switch to light mode">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <g class="sun-icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+            <path class="moon-icon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+          </svg>
+        </button>
         <button id="languageToggle" class="language-toggle" type="button" aria-label="VI – Chuyển sang tiếng Việt">VI</button>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
@@ -1101,7 +1115,6 @@
         <p class="intro">Hello, I'm</p>
         <h1>Tran Bao Duy</h1>
         <h2 class="role">Full-Stack Developer</h2>
-        <p class="text-center fs-5">I build web and mobile applications, develop REST APIs, and connect user interfaces to relational databases.</p>
         <div class="hero-buttons">
           <a href="#projects" class="btn-contact">View projects</a>
           <a href="TRANBAODUY_DEV_CV.pdf" class="btn-download" target="_blank" rel="noopener">View CV</a>
@@ -1154,8 +1167,8 @@
           databases such as SQL Server, MySQL, and PostgreSQL.
         </p>
         <p>
-          I have completed <strong>4+ end-to-end projects</strong> across various domains, including tour booking
-          platforms, real estate management systems, mobile travel applications, and 3D tourism websites.
+          This portfolio features <strong>8 projects</strong>, including a Flutter school app, a movie streaming
+          platform, real estate software and interactive 3D tours.
           Through these projects, I have gained practical experience in database management, API integration,
           machine learning, real-time functionality, and 3D visualization.
         </p>
@@ -1239,11 +1252,26 @@
         <div class="project-detail"></div>
       </div>
     </dialog>
+    <dialog id="gallery" aria-labelledby="gallery-title">
+      <div class="gallery-head">
+        <span id="gallery-title"></span>
+        <button type="button" class="gallery-zoom" aria-label="Zoom" aria-pressed="false">2×</button>
+        <button type="button" class="gallery-close" autofocus aria-label="Close">×</button>
+      </div>
+      <div class="gallery-stage"></div>
+      <div class="gallery-controls">
+        <button type="button" class="gallery-prev" aria-label="Previous image">←</button>
+        <span class="gallery-caption" aria-live="polite"></span>
+        <button type="button" class="gallery-next" aria-label="Next image">→</button>
+      </div>
+    </dialog>
     <div class="row g-4 featured-projects">
       <div class="col-md-6">
         <article class="card p-4 h-100">
-          <div class="project-cover">
-            <img src="images/tourism-3d.webp" alt="" width="1160" height="647" loading="lazy">
+          <div class="device-stage laptop">
+            <div class="project-cover">
+              <img src="images/tourism-3d.webp" alt="" width="1160" height="647" loading="lazy">
+            </div>
           </div>
           <h3>3D Tourism Website – Smart Travel Platform</h3>
           <p class="project-period">01/2026 – 03/2026</p>
@@ -1263,8 +1291,10 @@
       </div>
       <div class="col-md-6">
         <article class="card p-4 h-100">
-          <div class="project-cover">
-            <img src="images/tour-booking.webp" alt="" width="936" height="409" loading="lazy">
+          <div class="device-stage laptop">
+            <div class="project-cover">
+              <img src="images/tour-booking.webp" alt="" width="936" height="409" loading="lazy">
+            </div>
           </div>
           <h3>Website Tour Booking System</h3>
           <p class="project-period">09/2024 – 11/2024</p>
@@ -1284,8 +1314,11 @@
       </div>
       <div class="col-md-6">
         <article class="card p-4 h-100">
-          <div class="project-cover">
-            <img src="images/e-highschool.svg" alt="" width="640" height="360" loading="lazy">
+          <div class="device-stage handset">
+            <div class="project-cover">
+              <img src="images/e-highschool.svg" alt="" width="640" height="360" loading="lazy">
+            </div>
+            <div class="phone-screen" aria-hidden="true"><b>e-HighSchool</b><i></i><i></i><i></i><i></i></div>
           </div>
           <h3>e-HighSchool</h3>
           <p class="project-period">2026</p>
@@ -1302,8 +1335,10 @@
       </div>
       <div class="col-md-6">
         <article class="card p-4 h-100">
-          <div class="project-cover cinema-cover" aria-hidden="true">
-            <span class="cinema-play"></span>
+          <div class="device-stage laptop cinema">
+            <div class="project-cover cinema-cover" aria-hidden="true">
+              <span class="cinema-play"></span>
+            </div>
           </div>
           <h3>Online Movie Streaming Website</h3>
           <p class="project-period">01/2026 – 03/2026</p>
