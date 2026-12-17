@@ -1080,8 +1080,18 @@
   <!-- Navbar -->
   <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
     <div class="container">
-      <a class="navbar-brand" href="#hero">BAO DUY</a>
+      <a class="navbar-brand" href="#hero" aria-label="Bao Duy">
+        <svg class="bd-mark" viewBox="0 0 48 40" width="44" height="40" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path pathLength="1" d="M5 34V6h10a7 7 0 0 1 0 14H5m10 0a7 7 0 0 1 0 14H5"/>
+          <path pathLength="1" d="M28 6h2a14 14 0 0 1 0 28h-2V14"/>
+        </svg>
+        <span>BAO DUY</span>
+      </a>
       <div class="navbar-actions">
+        <button class="search-trigger top-search" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <kbd>Ctrl K</kbd>
+        </button>
         <button type="button" id="themeToggle" aria-label="Switch to light mode">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
             <g class="sun-icon"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
@@ -1104,6 +1114,22 @@
         </ul>
       </div>
     </div>
+  </nav>
+
+  <dialog id="quick-search" aria-label="Search">
+    <div class="search-row">
+      <input type="search" autocomplete="off" autofocus aria-label="Search" placeholder="Search projects, skills, contact…">
+      <button type="button" aria-label="Close">×</button>
+    </div>
+    <div class="search-results"></div>
+    <p class="search-status" role="status"></p>
+  </dialog>
+  <nav class="mobile-dock" aria-label="Shortcuts">
+    <a href="#hero"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg><span>Home</span></a>
+    <a href="#projects"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 3h9v11H3Z M3 12h18"/></svg><span>Projects</span></a>
+    <button type="button" class="search-trigger" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button>
+    <a href="#skills"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><span>Skills</span></a>
+    <a href="#contact"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><span>Contact</span></a>
   </nav>
 
   <main>
@@ -1157,27 +1183,20 @@
   <section id="about" class="container">
     <h2 class="fw-bold text-center">About Me</h2>
     <div class="row justify-content-center">
+      <div class="degree-badge">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/>
+        </svg>
+        <span>HUTECH · Degree classification: Very Good</span>
+      </div>
       <div class="col-lg-9 about-copy">
-        <p>
-          I am an <strong>Information Technology Engineer specializing in Software Engineering</strong> from
-          Ho Chi Minh City University of Technology (HUTECH), with hands-on experience in developing
-          full-stack web and mobile applications. My technical background includes
-          Java Spring Boot, ASP.NET Core, Node.js, React, PHP MVC, Flutter, and Python (Flask/FastAPI),
-          along with experience in designing and integrating RESTful APIs and working with relational
-          databases such as SQL Server, MySQL, and PostgreSQL.
-        </p>
-        <p>
-          This portfolio features <strong>8 projects</strong>, including a Flutter school app, a movie streaming
-          platform, real estate software and interactive 3D tours.
-          Through these projects, I have gained practical experience in database management, API integration,
-          machine learning, real-time functionality, and 3D visualization.
-        </p>
-        <p>
-          I am passionate about building reliable, scalable, and user-focused software solutions. With strong
-          problem-solving skills, adaptability, and a commitment to continuous learning, I aspire to grow as a
-          <strong>Full-Stack Developer</strong> and contribute to building impactful products in a collaborative
-          engineering environment.
-        </p>
+        <p>I’m a <strong>Full-Stack Developer</strong> with an engineering degree in Information Technology from HUTECH, specializing in Software Engineering.</p>
+        <p>At UEF, I build internal tools with ASP.NET Core, Node.js and React. My other projects range from a school app built with Flutter to interactive 3D tours.</p>
+      </div>
+      <div class="about-links">
+        <a href="#projects"><strong>08</strong><span>Projects</span></a>
+        <a href="#skills"><strong>35</strong><span>Skills</span></a>
+        <a href="#certificates"><strong>05</strong><span>Credentials</span></a>
       </div>
     </div>
   </section>
@@ -1195,16 +1214,20 @@
           </div>
           <span class="experience-period">2026 – Present</span>
         </div>
-        <ul>
-          <li>Develop and maintain internal web application features using ASP.NET Core and Node.js, following the existing system architecture and project conventions.</li>
-          <li>Implement backend functionality, business logic, and RESTful API endpoints to support application workflows and frontend integration.</li>
-          <li>Work with React on frontend components and application interfaces, integrating them with backend APIs.</li>
-          <li>Work with SQL databases, including PostgreSQL, to perform CRUD operations, manage application data, and support data integration across modules.</li>
-          <li>Integrate and verify APIs, investigate unexpected behavior, and troubleshoot issues across application layers.</li>
-          <li>Use Git and GitHub for branch-based development, code collaboration, and pull request workflows.</li>
-          <li>Participate in CI/CD workflows with GitHub Actions; review automated build and test results, investigate pipeline failures, and help keep changes aligned with repository quality checks.</li>
-          <li>Run relevant tests, review implementation feedback, and refine changes to improve reliability and maintainability.</li>
-        </ul>
+        <p class="job-summary">I build internal web applications at UEF, from React interfaces to REST APIs and SQL databases.</p>
+        <details class="job-details">
+          <summary>View responsibilities</summary>
+          <ul>
+            <li>Develop and maintain internal web application features using ASP.NET Core and Node.js, following the existing system architecture and project conventions.</li>
+            <li>Implement backend functionality, business logic, and RESTful API endpoints to support application workflows and frontend integration.</li>
+            <li>Work with React on frontend components and application interfaces, integrating them with backend APIs.</li>
+            <li>Work with SQL databases, including PostgreSQL, to perform CRUD operations, manage application data, and support data integration across modules.</li>
+            <li>Integrate and verify APIs, investigate unexpected behavior, and troubleshoot issues across application layers.</li>
+            <li>Use Git and GitHub for branch-based development, code collaboration, and pull request workflows.</li>
+            <li>Participate in CI/CD workflows with GitHub Actions; review automated build and test results, investigate pipeline failures, and help keep changes aligned with repository quality checks.</li>
+            <li>Run relevant tests, review implementation feedback, and refine changes to improve reliability and maintainability.</li>
+          </ul>
+        </details>
         <div class="experience-stack">
           <span>ASP.NET Core</span><span>Node.js</span><span>React</span><span>PostgreSQL</span><span>RESTful API</span>
           <span>SQL</span><span>Git / GitHub</span><span>GitHub Actions</span><span>CI/CD</span>
@@ -1219,13 +1242,17 @@
           </div>
           <span class="experience-period">Internship</span>
         </div>
-        <ul>
-          <li>Reviewed business requirements and checked application features against the expected workflows and acceptance criteria.</li>
-          <li>Performed functional testing of system features, user flows, and business rules to verify that the application behaved as expected.</li>
-          <li>Identified and documented bugs, logic issues, edge cases, and inconsistencies between system behavior and requirement documents.</li>
-          <li>Communicated findings clearly to the development team and supported issue clarification and retesting after fixes.</li>
-          <li>Helped improve product quality by checking both functional behavior and the consistency of supporting documentation.</li>
-        </ul>
+        <p class="job-summary">I reviewed requirements, tested user workflows and worked with developers to verify fixes.</p>
+        <details class="job-details">
+          <summary>View responsibilities</summary>
+          <ul>
+            <li>Reviewed business requirements and checked application features against the expected workflows and acceptance criteria.</li>
+            <li>Performed functional testing of system features, user flows, and business rules to verify that the application behaved as expected.</li>
+            <li>Identified and documented bugs, logic issues, edge cases, and inconsistencies between system behavior and requirement documents.</li>
+            <li>Communicated findings clearly to the development team and supported issue clarification and retesting after fixes.</li>
+            <li>Helped improve product quality by checking both functional behavior and the consistency of supporting documentation.</li>
+          </ul>
+        </details>
         <div class="experience-stack">
           <span>Requirement Analysis</span><span>Functional Testing</span>
           <span>Bug Reporting</span><span>Documentation</span><span>Team Collaboration</span>
@@ -1267,7 +1294,7 @@
     </dialog>
     <div class="row g-4 featured-projects">
       <div class="col-md-6">
-        <article class="card p-4 h-100">
+        <article class="card p-4 h-100" data-platforms="web frontend backend">
           <div class="device-stage laptop">
             <div class="project-cover">
               <img src="images/tourism-3d.webp" alt="" width="1160" height="647" loading="lazy">
@@ -1290,7 +1317,7 @@
         </article>
       </div>
       <div class="col-md-6">
-        <article class="card p-4 h-100">
+        <article class="card p-4 h-100" data-platforms="web frontend backend">
           <div class="device-stage laptop">
             <div class="project-cover">
               <img src="images/tour-booking.webp" alt="" width="936" height="409" loading="lazy">
@@ -1313,7 +1340,7 @@
         </article>
       </div>
       <div class="col-md-6">
-        <article class="card p-4 h-100">
+        <article class="card p-4 h-100" data-platforms="mobile backend">
           <div class="device-stage handset">
             <div class="project-cover">
               <img src="images/e-highschool.svg" alt="" width="640" height="360" loading="lazy">
@@ -1334,7 +1361,7 @@
         </article>
       </div>
       <div class="col-md-6">
-        <article class="card p-4 h-100">
+        <article class="card p-4 h-100" data-platforms="web frontend backend">
           <div class="device-stage laptop cinema">
             <div class="project-cover cinema-cover" aria-hidden="true">
               <span class="cinema-play"></span>
@@ -1364,7 +1391,7 @@
       </summary>
       <div class="row g-4">
         <div class="col-md-6 col-lg-4">
-          <article class="card p-4 h-100">
+          <article class="card p-4 h-100" data-platforms="desktop">
             <h3>Bookstore Management Software</h3>
             <p class="project-period">07/2024 – 09/2024</p>
             <p class="project-description">Developed a comprehensive bookstore management system supporting CRUD operations for products, customer management, invoices, inventory, and sales reporting.</p>
@@ -1381,7 +1408,7 @@
           </article>
         </div>
         <div class="col-md-6 col-lg-4">
-          <article class="card p-4 h-100">
+          <article class="card p-4 h-100" data-platforms="web frontend backend">
             <h3>Smart Real Estate Trading Platform</h3>
             <p class="project-period">09/2024 – 12/2024</p>
             <p class="project-description">Developed a platform for posting, searching, and filtering real estate by price, location, and area, with AI-powered price prediction and personalized property recommendations.</p>
@@ -1398,7 +1425,7 @@
           </article>
         </div>
         <div class="col-md-6 col-lg-4">
-          <article class="card p-4 h-100">
+          <article class="card p-4 h-100" data-platforms="mobile backend">
             <h3>Tour Booking App with Live Feedback</h3>
             <p class="project-period">08/2024 – 10/2024</p>
             <p class="project-description">Developed a mobile app for customers to book tours, make online payments, manage profiles, track bookings, and submit ratings and reviews. Integrated WebSocket for two-way messaging between travelers and customer support.</p>
@@ -1415,7 +1442,7 @@
           </article>
         </div>
         <div class="col-md-6 col-lg-4">
-          <article class="card p-4 h-100">
+          <article class="card p-4 h-100" data-platforms="web frontend">
             <h3>3D Tourism Website – Promoting An Giang Tourism</h3>
             <p class="project-period">09/2025 – 12/2025</p>
             <p class="project-description">Developed a website enabling users to experience 3D/360° tours of key attractions and virtual tours.</p>
@@ -1836,50 +1863,57 @@
       <a class="contact-action" href="mailto:baoduy10072004@gmail.com">Email me</a>
       <div class="row justify-content-center">
         <div class="col-lg-10">
-          <div class="row g-4">
+          <div class="row g-4 contact-grid">
             <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h3>📧 Email</h3>
+              <div class="p-4 rounded">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg>
+                <h3>Email</h3>
                 <p><a href="mailto:baoduy10072004@gmail.com" class="contact-link">baoduy10072004@gmail.com</a></p>
               </div>
             </div>
             <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h3>💻 GitHub</h3>
+              <div class="p-4 rounded">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></svg>
+                <h3>GitHub</h3>
                 <p><a href="https://github.com/TranBaoDuy-hutech" target="_blank" rel="noopener noreferrer"
                     class="contact-link">github.com/TranBaoDuy-hutech</a></p>
               </div>
             </div>
             <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h3>💼 LinkedIn</h3>
+              <div class="p-4 rounded">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v11M4 4v.5M10 20V9m0 5a5 5 0 0 1 10 0v6"/></svg>
+                <h3>LinkedIn</h3>
                 <p><a href="https://linkedin.com/in/tranbao-duy" target="_blank" rel="noopener noreferrer"
                     class="contact-link">linkedin.com/in/tranbao-duy</a></p>
               </div>
             </div>
             <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h3>📱 Phone</h3>
+              <div class="p-4 rounded">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h5l2 5-3 3 5 5 3-3 5 2v5c-8 3-20-9-17-17Z"/></svg>
+                <h3>Phone</h3>
                 <p><a href="tel:0329810650" class="contact-link">0329810650</a></p>
               </div>
             </div>
             <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h3>📘 Facebook</h3>
+              <div class="p-4 rounded">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 21V12h3l1-4h-4V6q0-2 4-2V1h-3q-5 0-5 5v2H7v4h3v9"/></svg>
+                <h3>Facebook</h3>
                 <p><a href="https://www.facebook.com/tranbaoduy.1007" target="_blank" rel="noopener noreferrer"
                     class="contact-link">facebook.com/tranbaoduy.1007</a></p>
               </div>
             </div>
             <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h3>📸 Instagram</h3>
+              <div class="p-4 rounded">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 7h.1"/></svg>
+                <h3>Instagram</h3>
                 <p><a href="https://www.instagram.com/tranbaoduy.1007" target="_blank" rel="noopener noreferrer"
                     class="contact-link">instagram.com/tranbaoduy.1007</a></p>
               </div>
             </div>
             <div class="col-12">
-              <div class="p-4 rounded" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
-                <h3>📍 Address</h3>
+              <div class="p-4 rounded">
+                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>
+                <h3>Address</h3>
                 <p class="mb-0">104, 179 Street, Tang Nhon Phu Ward<br>Ho Chi Minh City, Vietnam</p>
               </div>
             </div>

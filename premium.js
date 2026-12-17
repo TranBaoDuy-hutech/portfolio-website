@@ -16,11 +16,15 @@ function setupTheme(reducedMotion) {
     try { localStorage.setItem('portfolio-theme', root.dataset.theme); } catch {}
     updateLabel();
   }
-  button.addEventListener('click', () => {
+  button.addEventListener('click', event => {
     if (reducedMotion.matches || !document.startViewTransition) return toggle();
     const rect = button.getBoundingClientRect();
-    root.style.setProperty('--reveal-x', (rect.left + rect.width / 2) + 'px');
-    root.style.setProperty('--reveal-y', (rect.top + rect.height / 2) + 'px');
+    const x = event.detail ? event.clientX : rect.left + rect.width / 2;
+    const y = event.detail ? event.clientY : rect.top + rect.height / 2;
+    root.style.setProperty('--reveal-x', x + 'px');
+    root.style.setProperty('--reveal-y', y + 'px');
+    root.style.setProperty('--reveal-radius', Math.ceil(Math.hypot(
+      Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 'px');
     document.startViewTransition(toggle);
   });
   document.addEventListener('portfolio-language', updateLabel);
@@ -31,15 +35,31 @@ function setupFeedback(reducedMotion, tiltEnabled) {
   const panels = document.querySelectorAll('#about .row, .experience-card, #projects article, .skill-card, #certificates .card, #contact .rounded');
   for (const panel of panels) {
     panel.classList.add('glass-panel');
-    panel.addEventListener('pointermove', event => {
-      if (!tiltEnabled.matches || event.pointerType === 'touch') return;
+    function light(event) {
+      if (reducedMotion.matches) return;
       const rect = panel.getBoundingClientRect();
       panel.style.setProperty('--edge-x', (event.clientX - rect.left) + 'px');
       panel.style.setProperty('--edge-y', (event.clientY - rect.top) + 'px');
+    }
+    panel.addEventListener('pointerdown', light);
+    panel.addEventListener('pointermove', event => {
+      if (tiltEnabled.matches && event.pointerType !== 'touch') {
+        panel.classList.add('lit');
+        light(event);
+      }
     });
+    panel.addEventListener('pointerleave', () => panel.classList.remove('lit'));
   }
   document.addEventListener('pointerdown', event => {
     if (reducedMotion.matches || !event.isPrimary || event.button !== 0) return;
+    const icon = event.target.closest('.contact-grid .rounded')?.querySelector('.contact-icon');
+    if (icon) {
+      icon.getAnimations().forEach(animation => animation.cancel());
+      icon.animate([
+        { transform: 'scale(1)' }, { transform: 'scale(.89) rotate(-8deg)' },
+        { transform: 'scale(1.12) rotate(5deg)' }, { transform: 'scale(1)' }
+      ], { duration: 390, easing: 'ease-out' });
+    }
     const control = event.target.closest('.hero-buttons a, .skill-filters button, .view-project, .contact-action, .project-link, .copy-email, #certificates .btn, .project-toolbar button, #gallery button');
     if (!control) return;
     const rect = control.getBoundingClientRect();
@@ -53,6 +73,41 @@ function setupFeedback(reducedMotion, tiltEnabled) {
     wave.animate([{ transform: 'scale(0)', opacity: .55 }, { transform: 'scale(1)', opacity: 0 }],
       { duration: 480, easing: 'ease-out' }).finished.finally(() => wave.remove()).catch(() => {});
   }, { passive: true });
+}
+
+function setupProfileMotion(reducedMotion) {
+  if (!('IntersectionObserver' in window) || reducedMotion.matches) return;
+  const stats = document.querySelector('.about-links');
+  const badge = document.querySelector('.degree-badge');
+  const numbers = [...stats.querySelectorAll('strong')].map(node => ({ node, value: Number(node.textContent) }));
+  let frame;
+  function finish() {
+    cancelAnimationFrame(frame);
+    numbers.forEach(({ node, value }) => { node.textContent = String(value).padStart(2, '0'); });
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (entry.target === badge) {
+        badge.classList.add('shine');
+        continue;
+      }
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / 850));
+        numbers.forEach(({ node, value }) => {
+          const text = String(Math.round(value * (1 - (1 - t) ** 3))).padStart(2, '0');
+          if (node.textContent !== text) node.textContent = text;
+        });
+        if (t < 1) frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+  }, { threshold: .35 });
+  observer.observe(stats);
+  observer.observe(badge);
+  reducedMotion.addEventListener('change', () => { observer.disconnect(); finish(); }, { once: true });
 }
 
 function setupSkills(reducedMotion) {
@@ -190,7 +245,11 @@ function setupChapters(navbar, items, reducedMotion) {
 
   const streak = document.createElement('div');
   streak.className = 'scene-streak';
-  document.querySelector('.ambient').append(streak);
+  const wash = document.createElement('div');
+  wash.className = 'scene-wash';
+  const aurora = document.createElement('div');
+  aurora.className = 'aurora';
+  document.querySelector('.ambient').append(aurora, wash, streak);
   let previous = 0;
   function activate(item) {
     const next = items.indexOf(item) + 1;
@@ -202,6 +261,12 @@ function setupChapters(navbar, items, reducedMotion) {
       strip.children[i].classList.toggle('is-past', i < next);
     });
     if (next !== previous && !reducedMotion.matches && streak.animate) {
+      wash.getAnimations().forEach(effect => effect.cancel());
+      wash.animate([
+        { transform: 'translateY(48vh) rotate(-9deg) scaleY(.48)', opacity: 0 },
+        { transform: 'translateY(0) rotate(3deg) scaleY(1)', opacity: .42, offset: .46 },
+        { transform: 'translateY(-48vh) rotate(11deg) scaleY(.5)', opacity: 0 }
+      ], { duration: 900, easing: 'ease-in-out', direction: next > previous ? 'normal' : 'reverse' });
       streak.getAnimations().forEach(effect => effect.cancel());
       streak.animate([
         { transform: 'translate3d(-110%,0,0) rotate(-18deg)', opacity: 0 },
@@ -383,12 +448,102 @@ function setupGallery(reducedMotion) {
   return addButton;
 }
 
-function setupProjectDetails(reducedMotion) {
+function setupProjectFilters(reducedMotion) {
+  const grid = document.querySelector('.featured-projects');
+  const more = document.querySelector('.more-projects');
+  const cards = [...document.querySelectorAll('#projects article')];
+  const filters = document.createElement('div');
+  filters.className = 'project-filters';
+  filters.setAttribute('role', 'group');
+  const count = document.createElement('span');
+  count.className = 'visually-hidden';
+  count.setAttribute('role', 'status');
+  grid.before(filters, count);
+  let current = 'all';
+  let expanded = more.open;
+  let visible = cards;
+  const options = ['all', 'Web', 'Mobile', 'Desktop', 'Backend', 'Frontend'];
+  const controls = options.map(label => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => select(label.toLowerCase()));
+    filters.append(button);
+    return button;
+  });
+  const skillFilter = document.createElement('button');
+  skillFilter.type = 'button';
+  skillFilter.setAttribute('aria-pressed', 'true');
+  skillFilter.addEventListener('click', () => {
+    select('all');
+    controls[0].focus({ preventScroll: true });
+  });
+  filters.append(skillFilter);
+  const aliases = { Java: ['Spring Boot'], 'C#': ['ASP.NET Core'], Python: ['FastAPI'],
+    'RESTful API': ['REST API'], 'REST API': ['RESTful API'] };
+  const links = [];
+  for (const tile of document.querySelectorAll('.skill-card')) {
+    const name = tile.querySelector('h4').textContent.trim();
+    const terms = [name, ...(aliases[name] || [])];
+    const matches = cards.filter(card => name === 'Git / GitHub'
+      ? card.querySelector('a[href*="github.com/"]')
+      : [...card.querySelectorAll('.project-stack li')].some(tag =>
+          tag.textContent.split(/[()\/]/).some(part => terms.includes(part.trim()))));
+    if (!matches.length) continue;
+    const button = document.createElement('button');
+    button.className = 'skill-projects';
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      select({ name, matches });
+      skillFilter.focus({ preventScroll: true });
+      document.getElementById('projects').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    });
+    tile.append(button);
+    links.push({ name, matches, button });
+  }
+  function select(type) {
+    if (current === 'all') expanded = more.open;
+    current = type;
+    visible = type.matches || cards.filter(card => type === 'all' || card.dataset.platforms.split(' ').includes(type));
+    skillFilter.hidden = !type.matches;
+    if (type.matches) {
+      skillFilter.textContent = type.name + ' · ' + visible.length + ' ×';
+      skillFilter.setAttribute('aria-label', skillFilter.textContent + localized(' Clear filter', ' Xóa bộ lọc'));
+    }
+    grid.classList.toggle('single-result', visible.filter(card => grid.contains(card)).length === 1);
+    cards.forEach(card => { card.parentElement.hidden = !visible.includes(card); });
+    grid.hidden = !visible.some(card => grid.contains(card));
+    more.hidden = !visible.some(card => more.contains(card));
+    more.querySelector('summary').hidden = type !== 'all';
+    more.open = type === 'all' ? expanded : !more.hidden;
+    controls.forEach((button, i) => button.setAttribute('aria-pressed', String(options[i].toLowerCase() === type)));
+    count.textContent = visible.length + localized(' projects', ' dự án');
+  }
+  function translate() {
+    filters.setAttribute('aria-label', localized('Filter projects', 'Lọc dự án'));
+    controls[0].textContent = localized('All', 'Tất cả');
+    for (const { name, matches, button } of links) {
+      button.textContent = matches.length + localized(matches.length === 1 ? ' project' : ' projects', ' dự án') + ' ↗';
+      button.setAttribute('aria-label', name + ' · ' + button.textContent);
+    }
+    select(current);
+  }
+  document.addEventListener('portfolio-language', translate);
+  translate();
+  return {
+    get cards() { return visible; },
+    reveal(card) {
+      if (!visible.includes(card)) select('all');
+      if (more.contains(card)) more.open = true;
+    }
+  };
+}
+
+function setupProjectDetails(reducedMotion, projects) {
   const dialog = document.getElementById('project-dialog');
   if (!dialog.showModal) return;
   const addButton = setupGallery(reducedMotion);
   const detail = dialog.querySelector('.project-detail');
-  const cards = [...document.querySelectorAll('#projects article')];
   const counter = dialog.querySelector('.project-counter');
   const announcement = dialog.querySelector('.project-announcement');
   const closeButton = dialog.querySelector('.dialog-close');
@@ -398,6 +553,9 @@ function setupProjectDetails(reducedMotion) {
 
   function showProject(next, direction = 0) {
     if (closing) return;
+    const cards = projects.cards;
+    if (direction && cards.length === 1) return;
+    dialog.querySelector('.project-prev').disabled = dialog.querySelector('.project-next').disabled = cards.length === 1;
     index = (next + cards.length) % cards.length;
     const card = cards[index];
     const elements = card.querySelectorAll('.project-cover, h3, .project-period, .project-description, .project-stack, .project-result, .project-link');
@@ -455,7 +613,25 @@ function setupProjectDetails(reducedMotion) {
     });
   }
 
-  for (const [i, card] of cards.entries()) {
+  for (const card of projects.cards) {
+    const preview = document.createElement('button');
+    preview.type = 'button';
+    preview.className = 'quick-preview';
+    const stage = card.querySelector('.device-stage');
+    const illustration = stage?.matches('.cinema, .handset');
+    function updatePreview() {
+      const active = card.classList.contains('previewing');
+      preview.setAttribute('aria-expanded', String(active));
+      preview.textContent = active ? localized('Collapse ↑', 'Thu gọn ↑') :
+        illustration ? localized('View illustration ↗', 'Xem minh họa ↗') : localized('Quick preview ↗', 'Xem nhanh ↗');
+    }
+    preview.addEventListener('click', () => {
+      card.classList.toggle('previewing');
+      updatePreview();
+    });
+    document.addEventListener('portfolio-language', updatePreview);
+    updatePreview();
+    (stage || card.querySelector('.project-period')).after(preview);
     const summary = document.createElement('p');
     summary.className = 'project-summary';
     summary.textContent = card.dataset.summary || card.querySelector('.project-description').textContent;
@@ -473,7 +649,7 @@ function setupProjectDetails(reducedMotion) {
     card.append(actions);
     card.classList.add('has-detail');
 
-    open.addEventListener('click', () => showProject(i));
+    open.addEventListener('click', () => showProject(projects.cards.indexOf(card)));
     card.addEventListener('click', event => {
       if (!event.target.closest('a, button') && !window.getSelection().toString()) {
         open.focus({ preventScroll: true });
@@ -522,8 +698,156 @@ function setupPointerEffects(enabled) {
   }
 }
 
+function revealName(reducedMotion) {
+  const name = document.querySelector('#hero h1');
+  if (reducedMotion.matches || location.hash && location.hash !== '#hero') return;
+  const original = name.textContent;
+  name.setAttribute('aria-label', original);
+  const letters = [...original].map(char => {
+    const span = document.createElement('span');
+    span.textContent = char;
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+  });
+  name.replaceChildren(...letters);
+  const symbols = '01{}<>/#';
+  let step = 0;
+  const timer = setInterval(() => {
+    if (reducedMotion.matches || ++step > original.length + 2) {
+      clearInterval(timer);
+      name.textContent = original;
+      name.removeAttribute('aria-label');
+      return;
+    }
+    letters.forEach((letter, i) => {
+      if (original[i] === ' ') return;
+      const active = i >= step - 2 && i < step + 2;
+      letter.classList.toggle('decoding', active);
+      letter.dataset.glyph = symbols[(step + i * 3) % symbols.length];
+    });
+  }, 48);
+}
+
+function setupSearch(projects) {
+  const dialog = document.getElementById('quick-search');
+  const field = dialog.querySelector('input');
+  const list = dialog.querySelector('.search-results');
+  const status = dialog.querySelector('.search-status');
+  const triggers = document.querySelectorAll('.search-trigger');
+  const dock = document.querySelector('.mobile-dock');
+  const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  let items;
+  function translate() {
+    const label = localized('Search', 'Tìm kiếm');
+    dock.setAttribute('aria-label', localized('Shortcuts', 'Lối tắt'));
+    const labels = localized(['Home', 'Projects', 'Search', 'Skills', 'Contact'], ['Đầu trang', 'Dự án', 'Tìm kiếm', 'Kỹ năng', 'Liên hệ']);
+    dock.querySelectorAll('span').forEach((span, i) => span.textContent = labels[i]);
+    triggers.forEach(button => button.setAttribute('aria-label', label));
+    dialog.setAttribute('aria-label', label);
+    dialog.querySelector('button').setAttribute('aria-label', localized('Close', 'Đóng'));
+    field.setAttribute('aria-label', label);
+    field.placeholder = localized('Search projects, skills, contacts…', 'Tìm dự án, kỹ năng, liên hệ…');
+  }
+  translate();
+  document.addEventListener('portfolio-language', translate);
+  function go(element) {
+    element.scrollIntoView({ block: 'center' });
+    element.tabIndex = -1;
+    element.focus({ preventScroll: true });
+  }
+  function buildIndex() {
+    items = [];
+    function add(title, category, keywords, run) {
+      items.push({ title, category, text: normalize([title, category, keywords].join(' ')), run });
+    }
+    for (const link of document.querySelectorAll('.navbar-nav a')) {
+      add(link.textContent, localized('Section', 'Chuyên mục'), link.hash, () => link.click());
+    }
+    const cv = document.querySelector('.btn-download');
+    add(cv.textContent, 'PDF', 'resume CV', () => cv.click());
+    for (const card of document.querySelectorAll('#projects article')) {
+      add(card.querySelector('h3').textContent, localized('Project', 'Dự án'),
+        card.dataset.platforms + ' ' + card.querySelector('.project-stack').textContent + ' ' + card.dataset.summary, () => {
+          projects.reveal(card);
+          const button = card.querySelector('.view-project');
+          if (!button) return go(card);
+          card.scrollIntoView({ behavior: 'instant', block: 'center' });
+          button.focus({ preventScroll: true });
+          button.click();
+        });
+    }
+    document.querySelectorAll('#skills .container > .row').forEach((group, i) => {
+      for (const card of group.querySelectorAll('.skill-card')) {
+        add(card.querySelector('h4').textContent, localized('Skill', 'Kỹ năng'), card.textContent, () => {
+          document.querySelectorAll('.skill-filters button')[i].click();
+          go(card);
+        });
+      }
+    });
+    for (const card of document.querySelectorAll('.contact-grid .rounded')) {
+      add(card.querySelector('h3').textContent, localized('Contact', 'Liên hệ'), card.textContent, () => go(card));
+    }
+  }
+  function render() {
+    const query = normalize(field.value.trim());
+    const terms = query.split(/\s+/);
+    const results = items.filter(item => terms.every(term => item.text.includes(term)));
+    if (query) {
+      const rank = item => normalize(item.title) === query ? 0 : normalize(item.title).startsWith(query) ? 1 : 2;
+      results.sort((a, b) => rank(a) - rank(b));
+    }
+    list.replaceChildren();
+    for (const item of results) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.title;
+      const category = document.createElement('small');
+      category.textContent = item.category;
+      button.append(category);
+      button.addEventListener('click', () => { dialog.close(); item.run(); });
+      list.append(button);
+    }
+    list.scrollTop = 0;
+    status.textContent = results.length ? results.length + localized(' results', ' kết quả') :
+      localized('No matches. Try another keyword.', 'Không tìm thấy. Thử từ khóa khác.');
+  }
+  function open() {
+    if (document.querySelector('dialog[open]')) return;
+    const menu = document.getElementById('navbarNav');
+    if (menu.classList.contains('show')) window.bootstrap?.Collapse.getOrCreateInstance(menu, {toggle:false}).hide();
+    buildIndex();
+    field.value = '';
+    render();
+    dialog.showModal();
+    field.focus();
+  }
+  triggers.forEach(button => button.addEventListener('click', open));
+  field.addEventListener('input', render);
+  dialog.querySelector('.search-row button').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  document.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (dialog.open) dialog.close();
+      else open();
+    } else if (dialog.open) {
+      if (event.key === 'Escape') { event.preventDefault(); dialog.close(); }
+      if (event.key === 'Enter' && event.target === field) list.firstElementChild?.click();
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const controls = [field, ...list.children];
+        const next = controls.indexOf(event.target) + (event.key === 'ArrowDown' ? 1 : -1);
+        controls[(next + controls.length) % controls.length].focus();
+      }
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  revealName(reducedMotion);
+  setupProfileMotion(reducedMotion);
   setupSkills(reducedMotion);
   setupSectionTransitions(reducedMotion);
   setupConstellation(document.getElementById('hero'), reducedMotion);
@@ -531,7 +855,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const tiltEnabled = { get matches() { return finePointer.matches && !reducedMotion.matches; } };
   setupTheme(reducedMotion);
-  setupProjectDetails(reducedMotion);
+  const projects = setupProjectFilters(reducedMotion);
+  setupProjectDetails(reducedMotion, projects);
+  setupSearch(projects);
   setupFeedback(reducedMotion, tiltEnabled);
   setupPointerEffects(tiltEnabled);
   for (const card of document.querySelectorAll('#projects .card')) {
@@ -550,6 +876,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const timeline = document.querySelector('.experience-list');
+  const cursor = document.createElement('span');
+  cursor.className = 'timeline-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+  timeline.append(cursor);
   const jobs = timeline.querySelectorAll('.experience-card');
   const navbar = document.querySelector('nav');
   const menu = document.getElementById('navbarNav');
@@ -569,6 +899,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.bootstrap?.Collapse.getOrCreateInstance(menu, { toggle: false }).hide();
   });
   const scrollTop = document.getElementById('scrollTop');
+  const dockLinks = document.querySelectorAll('.mobile-dock a');
   const navItems = [...navbar.querySelectorAll('.nav-link')].map(link => ({
     link,
     section: document.getElementById(link.hash.slice(1))
@@ -622,6 +953,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const elapsed = reducedMotion.matches ? bounds.height : window.innerHeight * .65 - bounds.top;
     const fraction = Math.min(1, Math.max(0, elapsed / bounds.height));
     timeline.style.setProperty('--timeline-progress', fraction);
+    timeline.classList.toggle('tracking', fraction > 0 && fraction < 1);
     for (const job of jobs) {
       job.classList.toggle('is-reached', elapsed >= job.offsetTop + 38);
     }
@@ -654,6 +986,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const activeItem = ratio >= .999
       ? navItems.at(-1)
       : navItems.findLast(({ section }) => section.getBoundingClientRect().top <= anchorOffset + 24);
+    for (const link of dockLinks) {
+      if (link.hash === (activeItem?.link.hash || '#hero')) {
+        if (!link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
+      } else link.removeAttribute('aria-current');
+    }
     if (activeItem === currentSection) return;
 
     currentSection = activeItem;

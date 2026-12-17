@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     intro: 'Xin chào, tôi là',
     projectButton: 'Xem dự án',
     resume: 'Xem CV',
-    about: '<p>Tôi là <strong>kỹ sư Công nghệ thông tin, chuyên ngành Kỹ thuật phần mềm</strong> tại Trường Đại học Công nghệ TP. Hồ Chí Minh (HUTECH), có kinh nghiệm thực tế phát triển ứng dụng web và di động full-stack. Nền tảng kỹ thuật của tôi bao gồm Java Spring Boot, ASP.NET Core, Node.js, React, PHP MVC, Flutter và Python (Flask/FastAPI), cùng kinh nghiệm thiết kế, tích hợp RESTful API và làm việc với các hệ quản trị cơ sở dữ liệu quan hệ như SQL Server, MySQL và PostgreSQL.</p><p>Portfolio này giới thiệu <strong>8 dự án</strong>, gồm ứng dụng quản lý trường học bằng Flutter, nền tảng xem phim, phần mềm bất động sản và các tour tham quan 3D. Qua đó, tôi tích lũy kinh nghiệm về quản lý cơ sở dữ liệu, tích hợp API, học máy, chức năng thời gian thực và trực quan hóa 3D.</p><p>Tôi yêu thích xây dựng các giải pháp phần mềm đáng tin cậy, có khả năng mở rộng và lấy người dùng làm trọng tâm. Với khả năng giải quyết vấn đề, thích nghi và tinh thần học hỏi liên tục, tôi mong muốn phát triển trở thành <strong>Full-Stack Developer</strong> và đóng góp vào những sản phẩm có giá trị trong môi trường kỹ thuật hợp tác.</p>',
+    about: '<p>Mình là <strong>Full-Stack Developer</strong>, tốt nghiệp kỹ sư Công nghệ thông tin tại HUTECH, chuyên ngành Kỹ thuật phần mềm.</p><p>Tại UEF, mình phát triển các công cụ nội bộ với ASP.NET Core, Node.js và React. Mình cũng đã xây dựng ứng dụng quản lý trường học bằng Flutter và website tham quan du lịch 3D.</p>',
     experienceBullets: [
       'Phát triển và bảo trì các chức năng của ứng dụng web nội bộ bằng ASP.NET Core và Node.js, tuân theo kiến trúc hệ thống và quy ước hiện có của dự án.',
       'Triển khai chức năng backend, nghiệp vụ và các RESTful API endpoint để hỗ trợ quy trình ứng dụng và tích hợp frontend.',
@@ -38,6 +38,11 @@ document.addEventListener('DOMContentLoaded', () => {
     intro: document.querySelector('.intro')?.innerHTML || '',
     about: document.querySelector('#about .about-copy')?.innerHTML || ''
   };
+  const jobs = [...document.querySelectorAll('.experience-card')].map(card => ({
+    summary: card.querySelector('.job-summary').textContent,
+    period: card.querySelector('.experience-period').textContent,
+    card
+  }));
   const originalExpBullets = [...document.querySelectorAll('.experience-card li')].map(x => x.textContent);
   const skillHeadings = [...document.querySelectorAll('#skills h3')];
   const originalSkillHeadings = skillHeadings.map(x => x.textContent);
@@ -109,9 +114,26 @@ document.addEventListener('DOMContentLoaded', () => {
     headings.forEach((s, i) => { const el = document.querySelector(s); if (el) el.innerHTML = isVi ? vi.headings[i] : originalState.headings[i]; });
     document.querySelector('.intro').textContent = isVi ? vi.intro : originalState.intro;
     document.querySelector('#about .about-copy').innerHTML = isVi ? vi.about : originalState.about;
+    document.querySelector('.degree-badge span').textContent = isVi ? 'HUTECH · Tốt nghiệp loại Giỏi' : 'HUTECH · Degree classification: Very Good';
     document.querySelector('.btn-contact').textContent = isVi ? vi.projectButton : 'View projects';
     document.querySelector('.btn-download').textContent = isVi ? vi.resume : 'View CV';
     document.querySelectorAll('.experience-card li').forEach((x,i) => x.textContent = isVi ? (vi.experienceBullets[i] || originalExpBullets[i]) : originalExpBullets[i]);
+    const jobDescriptions = [
+      'Mình phát triển ứng dụng nội bộ tại UEF, từ giao diện React đến REST API và cơ sở dữ liệu SQL.',
+      'Mình phân tích yêu cầu, kiểm thử quy trình sử dụng và phối hợp với lập trình viên để xác nhận lỗi đã được sửa.'
+    ];
+    jobs.forEach(({card, summary, period}, i) => {
+      card.querySelector('.job-summary').textContent = isVi ? jobDescriptions[i] : summary;
+      card.querySelector('.experience-period').textContent = isVi ? ['2026 – Hiện tại', 'Thực tập'][i] : period;
+      card.querySelector('summary').textContent = isVi ? 'Chi tiết công việc' : 'View responsibilities';
+    });
+    const labels = isVi ? ['Dự án', 'Kỹ năng', 'Chứng chỉ'] : ['Projects', 'Skills', 'Credentials'];
+    const counts = [projectCards.length, document.querySelectorAll('.skill-card').length, document.querySelectorAll('#certificates .card').length];
+    document.querySelectorAll('.about-links a').forEach((link, i) => {
+      link.querySelector('strong').textContent = String(counts[i]).padStart(2, '0');
+      link.querySelector('span').textContent = labels[i];
+      link.setAttribute('aria-label', counts[i] + ' ' + labels[i]);
+    });
     skillHeadings.forEach((heading, index) => {
       const english = originalSkillHeadings[index];
       const icon = english.split(' ')[0];
