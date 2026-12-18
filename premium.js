@@ -31,6 +31,26 @@ function setupTheme(reducedMotion) {
   updateLabel();
 }
 
+function setupPortrait(reducedMotion) {
+  const portrait = document.querySelector('#hero .avatar-circle');
+  const orbit = document.querySelector('#hero .skills-orbit');
+  function label() {
+    portrait.disabled = reducedMotion.matches;
+    portrait.setAttribute('aria-label', reducedMotion.matches ? 'Tran Bao Duy' :
+      localized('Animate skills around Tran Bao Duy', 'Tạo hiệu ứng kỹ năng quanh Trần Bảo Duy'));
+  }
+  label();
+  document.addEventListener('portfolio-language', label);
+  reducedMotion.addEventListener('change', label);
+  let pulse;
+  portrait.addEventListener('click', () => {
+    if (reducedMotion.matches || pulse?.playState === 'running') return;
+    const timing = { duration: 560, easing: 'cubic-bezier(.2,.7,.25,1)' };
+    pulse = orbit.animate({ scale: ['1', innerWidth < 768 ? '1.045' : '1.085', '1'] }, timing);
+    portrait.animate({ scale: ['1', '.95', '1.025', '1'] }, timing);
+  });
+}
+
 function setupFeedback(reducedMotion, tiltEnabled) {
   const panels = document.querySelectorAll('#about .row, .experience-card, #projects article, .skill-card, #certificates .card, #contact .rounded');
   for (const panel of panels) {
@@ -86,7 +106,7 @@ function setupFeedback(reducedMotion, tiltEnabled) {
         { transform: 'scale(1.12) rotate(5deg)' }, { transform: 'scale(1)' }
       ], { duration: 390, easing: 'ease-out' });
     }
-    const control = event.target.closest('.hero-buttons a, .skill-filters button, .view-project, .contact-action, .project-link, .copy-email, #certificates .btn, .project-toolbar button, #gallery button');
+    const control = event.target.closest('.hero-buttons a, .skill-filters button, .view-project, .contact-action, .project-link, .copy-email, #certificates .btn, .project-toolbar button, #gallery button, .project-filters button, .quick-preview, .skill-projects');
     if (!control) return;
     const rect = control.getBoundingClientRect();
     const wave = document.createElement('span');
@@ -95,6 +115,7 @@ function setupFeedback(reducedMotion, tiltEnabled) {
     wave.style.left = (event.clientX - rect.left) + 'px';
     wave.style.top = (event.clientY - rect.top) + 'px';
     wave.style.width = 2 * Math.hypot(rect.width, rect.height) + 'px';
+    control.querySelector('.tap-wave')?.remove();
     control.append(wave);
     wave.animate([{ transform: 'scale(0)', opacity: .55 }, { transform: 'scale(1)', opacity: 0 }],
       { duration: 480, easing: 'ease-out' }).finished.finally(() => wave.remove()).catch(() => {});
@@ -218,7 +239,7 @@ function setupSectionTransitions(reducedMotion) {
         hero.classList.toggle('motion-paused', !entry.isIntersecting);
       } else if (entry.isIntersecting) {
         observer.unobserve(item);
-        if (reducedMotion.matches || item.getBoundingClientRect().top < 0) continue;
+        if (reducedMotion.matches || entry.boundingClientRect.top < 0 || item.classList.contains('reordering')) continue;
         item.classList.add('section-enter');
         const finish = event => {
           if (event.target !== item || event.animationName !== 'section-enter') return;
@@ -238,7 +259,14 @@ function setupSectionTransitions(reducedMotion) {
     '.skill-filters', '#certificates .row > div',
     '.contact-lead', '.contact-action', '#contact .row.g-4 > div'
   ];
-  document.querySelectorAll(reveal.join(',')).forEach(item => observer.observe(item));
+  for (const item of document.querySelectorAll(reveal.join(','))) {
+    if (item.matches('h2') && CSS.supports('animation-timeline: view()')) continue;
+    if (item.matches('.row > div, .experience-card, .contact-action')) {
+      const order = Array.prototype.indexOf.call(item.parentElement.children, item);
+      item.style.setProperty('--reveal-order', order % 3);
+    }
+    observer.observe(item);
+  }
 }
 
 function setupChapters(navbar, items) {
@@ -286,6 +314,57 @@ function setupChapters(navbar, items) {
   return activate;
 }
 
+// A single raster layer behind the moving orbit. No per-frame canvas work.
+function setupRibbon() {
+  const canvas = document.querySelector('#hero .hero-ribbon');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  function draw() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3400000 / (w * h)));
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    ctx.scale(canvas.width / 1200, canvas.height / 760);
+    const ink = ctx.createLinearGradient(0, 680, 1100, 180);
+    for (const [at, color] of [[0,'#00e0ff'],[.26,'#00bffc'],[.53,'#173eff'],[.77,'#6826ff'],[1,'#b660fa']]) {
+      ink.addColorStop(at, color);
+    }
+    ctx.strokeStyle = ink;
+    // The two families of curves cross at the portrait, leaving the type clear.
+    const compact = w < 900;
+    for (let i = 0; i <= 156; i++) {
+      const t = i / 156;
+      ctx.lineWidth = i % 6 ? 1.3 : 2.3;
+      ctx.globalAlpha = .12 + .72 * Math.sin(t * Math.PI) ** 2;
+      ctx.beginPath();
+      if (compact) {
+        ctx.moveTo(-40, 160 + 390*t);
+        ctx.bezierCurveTo(310, 760 - 590*t, 805, 630 + 180*t, 1250, -90 + 480*t);
+      } else {
+        ctx.moveTo(-40, 652 + 188*t);
+        ctx.bezierCurveTo(340, 1050 - t*330, 465 + 270*t, 250 + 450*t, 845, 441);
+        ctx.bezierCurveTo(1050, 560 - 330*t, 1110, -50 + t*620, 1270, 55 + t*350);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = .68;
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < 24; i++) {
+      ctx.beginPath();
+      if (compact) {
+        ctx.moveTo(-30, 660 - i*6);
+        ctx.bezierCurveTo(350, 780, 700, 110 - i*10, 1240, 370 + 8*i);
+      } else {
+        ctx.moveTo(260, 790 + 4*i);
+        ctx.bezierCurveTo(760, 745 - i*22, 655, -120 + i*20, 1280, 270 - 9*i);
+      }
+      ctx.stroke();
+    }
+  }
+  new ResizeObserver(draw).observe(canvas);
+}
+
 function setupConstellation(hero, reducedMotion) {
   const canvas = hero.querySelector('.constellation');
   const context = canvas.getContext('2d');
@@ -298,19 +377,21 @@ function setupConstellation(hero, reducedMotion) {
   function draw() {
     frame = 0;
     context.clearRect(0, 0, canvas.width, canvas.height);
+    const light = document.documentElement.dataset.theme === 'light';
+    const ink = light ? '37, 95, 196' : '106, 218, 255';
     const points = pointer ? [...stars, pointer] : stars;
     for (const [index, star] of stars.entries()) {
-      context.fillStyle = 'rgba(135, 225, 255, .62)';
+      context.fillStyle = 'rgba(' + ink + ', .62)';
       context.beginPath();
       context.arc(star.x, star.y, star.radius, 0, 2 * Math.PI);
       context.fill();
       for (let next = index + 1; next < points.length; next++) {
         const other = points[next];
         const distance = Math.hypot(star.x - other.x, star.y - other.y);
-        const range = other === pointer ? 210 : 138;
+        const range = other === pointer ? 210 : 152;
         if (distance >= range) continue;
         const opacity = (1 - distance / range) * (other === pointer ? .85 : .32);
-        context.strokeStyle = `rgba(106, 218, 255, ${opacity})`;
+        context.strokeStyle = `rgba(${ink}, ${opacity})`;
         context.beginPath();
         context.moveTo(star.x, star.y);
         context.lineTo(other.x, other.y);
@@ -357,6 +438,7 @@ function setupConstellation(hero, reducedMotion) {
     if (event.pointerType !== 'touch') clearPointer();
   });
   reducedMotion.addEventListener('change', clearPointer);
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   new ResizeObserver(resize).observe(canvas);
 }
 
@@ -507,7 +589,13 @@ function setupProjectFilters(reducedMotion) {
     tile.append(button);
     links.push({ name, matches, button });
   }
+  const moves = new Map();
   function select(type) {
+    const animate = type !== current && !reducedMotion.matches &&
+      filters.getBoundingClientRect().bottom > 0 && filters.getBoundingClientRect().top < innerHeight;
+    const before = animate ? new Map(visible.map(card => [card, card.getBoundingClientRect()])) : null;
+    for (const motion of moves.values()) motion.cancel();
+    moves.clear();
     if (current === 'all') expanded = more.open;
     current = type;
     visible = type.matches || cards.filter(card => type === 'all' || card.dataset.platforms.split(' ').includes(type));
@@ -524,6 +612,26 @@ function setupProjectFilters(reducedMotion) {
     more.open = type === 'all' ? expanded : !more.hidden;
     controls.forEach((button, i) => button.setAttribute('aria-pressed', String(options[i].toLowerCase() === type)));
     count.textContent = visible.length + localized(' projects', ' dự án');
+    if (!before) return;
+    const after = visible.map(card => [card, card.getBoundingClientRect()]);
+    for (const [card, box] of after) {
+      if (!box.width || box.top > innerHeight || box.bottom < 0) continue;
+      const old = before.get(card);
+      const from = old?.width && old.top < innerHeight
+        ? { translate: (old.left - box.left) + 'px ' + (old.top - box.top) + 'px' }
+        : { translate: '0 12px', opacity: .35 };
+      const wrapper = card.parentElement;
+      wrapper.classList.remove('section-enter');
+      wrapper.classList.add('reordering');
+      const motion = card.animate([from, { translate: '0 0', opacity: 1 }],
+        { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      moves.set(card, motion);
+      motion.onfinish = motion.oncancel = () => {
+        if (moves.has(card) && moves.get(card) !== motion) return;
+        wrapper.classList.remove('reordering');
+        moves.delete(card);
+      };
+    }
   }
   function translate() {
     filters.setAttribute('aria-label', localized('Filter projects', 'Lọc dự án'));
@@ -556,9 +664,36 @@ function setupProjectDetails(reducedMotion, projects) {
   let index = 0;
   let closing = false;
   let slide;
+  let swap;
+
+  // Only snapshot the shared artwork. Keep the rest of the page live.
+  function transferCover(card, opening, update) {
+    const source = card?.querySelector('.project-cover');
+    const target = detail.querySelector('.project-cover');
+    if (!source || !target || reducedMotion.matches || !document.startViewTransition || swap) return false;
+    const rect = source.getBoundingClientRect();
+    if (!rect.width || rect.bottom < 0 || rect.top > innerHeight) return false;
+    if (!opening && target.getBoundingClientRect().bottom < dialog.getBoundingClientRect().top) return false;
+    const [from, to] = opening ? [source, target] : [target, source];
+    const root = document.documentElement;
+    root.classList.add('project-swap');
+    from.style.viewTransitionName = 'project-art';
+    swap = document.startViewTransition(() => {
+      from.style.removeProperty('view-transition-name');
+      update();
+      to.style.viewTransitionName = 'project-art';
+    });
+    swap.finished.finally(() => {
+      root.classList.remove('project-swap');
+      to.style.removeProperty('view-transition-name');
+      swap = null;
+    });
+    return true;
+  }
 
   function showProject(next, direction = 0) {
     if (closing) return;
+    swap?.skipTransition();
     const cards = projects.cards;
     if (direction && cards.length === 1) return;
     dialog.querySelector('.project-prev').disabled = dialog.querySelector('.project-next').disabled = cards.length === 1;
@@ -583,7 +718,11 @@ function setupProjectDetails(reducedMotion, projects) {
     }
     counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
     dialog.style.setProperty('--position', (index + 1) / cards.length);
-    if (!dialog.open) {
+    if (!dialog.open && !transferCover(card, true, () => {
+      dialog.classList.add('shared-open');
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    })) {
       const origin = card.getBoundingClientRect();
       dialog.showModal();
       const target = dialog.getBoundingClientRect();
@@ -610,6 +749,8 @@ function setupProjectDetails(reducedMotion, projects) {
     if (closing) return;
     if (reducedMotion.matches) return dialog.close();
     closing = true;
+    if (transferCover(projects.cards[index], false, () => dialog.close())) return;
+    swap?.skipTransition();
     dialog.animate([
       { opacity: 1, transform: 'none' },
       { opacity: 0, transform: 'translateY(16px) scale(.97)' }
@@ -681,6 +822,7 @@ function setupProjectDetails(reducedMotion, projects) {
   });
   dialog.addEventListener('close', () => {
     closing = false;
+    dialog.classList.remove('shared-open');
     announcement.textContent = '';
     detail.replaceChildren();
   });
@@ -746,7 +888,7 @@ function setupSearch(projects) {
   function translate() {
     const label = localized('Search', 'Tìm kiếm');
     dock.setAttribute('aria-label', localized('Shortcuts', 'Lối tắt'));
-    const labels = localized(['Home', 'Projects', 'Search', 'Skills', 'Contact'], ['Đầu trang', 'Dự án', 'Tìm kiếm', 'Kỹ năng', 'Liên hệ']);
+    const labels = localized(['Home', 'Projects', 'Experience', 'Skills', 'Contact'], ['Đầu trang', 'Dự án', 'Kinh nghiệm', 'Kỹ năng', 'Liên hệ']);
     dock.querySelectorAll('span').forEach((span, i) => span.textContent = labels[i]);
     triggers.forEach(button => button.setAttribute('aria-label', label));
     dialog.setAttribute('aria-label', label);
@@ -851,9 +993,11 @@ function setupSearch(projects) {
 document.addEventListener('DOMContentLoaded', () => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   revealName(reducedMotion);
+  setupPortrait(reducedMotion);
   setupProfileMotion(reducedMotion);
   setupSkills(reducedMotion);
   setupSectionTransitions(reducedMotion);
+  setupRibbon();
   setupConstellation(document.getElementById('hero'), reducedMotion);
 
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');

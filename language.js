@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#about .about-copy').innerHTML = isVi ? vi.about : originalState.about;
     document.querySelector('.degree-badge span').textContent = isVi ? 'HUTECH · Tốt nghiệp loại Giỏi' : 'HUTECH · Degree Classification: Very Good';
     document.querySelector('.btn-contact').textContent = isVi ? vi.projectButton : 'View projects';
+    document.querySelector('.hero-location span').textContent = isVi ? 'TP. Hồ Chí Minh, Việt Nam' : 'Ho Chi Minh City, Vietnam';
     document.querySelector('.btn-download').textContent = isVi ? vi.resume : 'View CV';
     document.querySelectorAll('.experience-card li').forEach((x,i) => x.textContent = isVi ? (vi.experienceBullets[i] || originalExpBullets[i]) : originalExpBullets[i]);
     const jobDescriptions = [

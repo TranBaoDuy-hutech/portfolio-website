@@ -1033,7 +1033,7 @@
       }
     }
   </style>
-  <link href="styles.css" rel="stylesheet">
+  <link href="styles.css?v=portfolio-4" rel="stylesheet">
   <link href="language.css" rel="stylesheet">
 </head>
 
@@ -1114,7 +1114,7 @@
   <nav class="mobile-dock" aria-label="Shortcuts">
     <a href="#hero"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg><span>Home</span></a>
     <a href="#projects"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 3h9v11H3Z M3 12h18"/></svg><span>Projects</span></a>
-    <button type="button" class="search-trigger" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button>
+    <a href="#experience"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3"/></svg><span>Experience</span></a>
     <a href="#skills"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><span>Skills</span></a>
     <a href="#contact"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><span>Contact</span></a>
   </nav>
@@ -1122,24 +1122,40 @@
   <main>
   <!-- Hero Section -->
   <section id="hero">
+    <canvas class="hero-ribbon" aria-hidden="true"></canvas>
     <canvas class="constellation" aria-hidden="true"></canvas>
     <div class="hero-container">
       <div class="hero-content">
-        <h1>Tran Bao Duy</h1>
         <h2 class="role">Full-Stack Developer</h2>
+        <h1>Tran Bao Duy</h1>
+        <div class="hero-location">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Ho Chi Minh City, Vietnam</span>
+        </div>
         <div class="hero-buttons">
           <a href="#projects" class="btn-contact">View projects</a>
           <a href="TRANBAODUY_DEV_CV.pdf" class="btn-download" target="_blank" rel="noopener">View CV</a>
         </div>
+        <div class="hero-profiles">
+          <a href="https://github.com/TranBaoDuy-hutech" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>GitHub
+          </a>
+          <a href="https://linkedin.com/in/tranbao-duy" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v11M4 4v.5M10 9v11m0-6a5 5 0 0 1 10 0v6" stroke-width="2.6"/></svg>LinkedIn
+          </a>
+          <a href="mailto:baoduy10072004@gmail.com">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Email
+          </a>
+        </div>
       </div>
 
       <div class="hero-avatar">
-        <div class="avatar-circle">
+        <button type="button" class="avatar-circle" aria-label="Animate skills around Tran Bao Duy">
           <img id="avatar" src="images/BDUY.jpg" width="720" height="960"
             srcset="images/duy-360.webp 360w, images/duy-720.webp 720w"
             sizes="(max-width: 575px) 185px, (max-width: 991px) 250px, 320px"
             fetchpriority="high" alt="Tran Bao Duy" class="avatar-img">
-        </div>
+        </button>
         <ul class="skills-orbit" aria-label="Core technical skills">
           <li class="orbit-skill">Java</li>
           <li class="orbit-skill">ASP.NET<span> Core</span></li>
@@ -1924,8 +1940,8 @@
   </button>
 
   <!-- Scripts -->
-  <script src="language.js"></script>
-  <script src="premium.js"></script>
+  <script src="language.js?v=portfolio-4"></script>
+  <script src="premium.js?v=portfolio-4"></script>
 </body>
 
 </html>
