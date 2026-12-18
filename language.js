@@ -5,7 +5,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const vi = {
     nav: ['Giới thiệu', 'Kinh nghiệm', 'Dự án', 'Kỹ năng', 'Chứng chỉ', 'Liên hệ'],
     headings: ['Về tôi', 'Kinh nghiệm làm việc', 'Kỹ năng chuyên môn', 'Dự án tiêu biểu', 'Chứng chỉ & Thành tựu', 'Kết nối với tôi'],
-    intro: 'Xin chào, tôi là',
     projectButton: 'Xem dự án',
     resume: 'Xem CV',
     about: '<p>Mình là <strong>Full-Stack Developer</strong>, tốt nghiệp kỹ sư Công nghệ thông tin tại HUTECH, chuyên ngành Kỹ thuật phần mềm.</p><p>Tại UEF, mình phát triển các công cụ nội bộ với ASP.NET Core, Node.js và React. Mình cũng đã xây dựng ứng dụng quản lý trường học bằng Flutter và website tham quan du lịch 3D.</p>',
@@ -35,7 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const originalState = {
     nav: nav.map(x => x.textContent),
     headings: headings.map(s => document.querySelector(s)?.innerHTML || ''),
-    intro: document.querySelector('.intro')?.innerHTML || '',
     about: document.querySelector('#about .about-copy')?.innerHTML || ''
   };
   const jobs = [...document.querySelectorAll('.experience-card')].map(card => ({
@@ -112,9 +110,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const isVi = lang === 'vi';
     nav.forEach((x, i) => x.textContent = isVi ? vi.nav[i] : originalState.nav[i]);
     headings.forEach((s, i) => { const el = document.querySelector(s); if (el) el.innerHTML = isVi ? vi.headings[i] : originalState.headings[i]; });
-    document.querySelector('.intro').textContent = isVi ? vi.intro : originalState.intro;
     document.querySelector('#about .about-copy').innerHTML = isVi ? vi.about : originalState.about;
-    document.querySelector('.degree-badge span').textContent = isVi ? 'HUTECH · Tốt nghiệp loại Giỏi' : 'HUTECH · Degree classification: Very Good';
+    document.querySelector('.degree-badge span').textContent = isVi ? 'HUTECH · Tốt nghiệp loại Giỏi' : 'HUTECH · Degree Classification: Very Good';
     document.querySelector('.btn-contact').textContent = isVi ? vi.projectButton : 'View projects';
     document.querySelector('.btn-download').textContent = isVi ? vi.resume : 'View CV';
     document.querySelectorAll('.experience-card li').forEach((x,i) => x.textContent = isVi ? (vi.experienceBullets[i] || originalExpBullets[i]) : originalExpBullets[i]);
@@ -164,7 +161,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const count = document.querySelectorAll('.more-projects article').length;
     document.querySelector('.projects-expand-label').textContent = isVi ? `Xem thêm ${count} dự án` : `Show ${count} more projects`;
     document.querySelector('.projects-collapse-label').textContent = isVi ? 'Thu gọn dự án' : 'Show fewer projects';
-    document.querySelector('.navbar-toggler').setAttribute('aria-label', isVi ? 'Menu điều hướng' : 'Toggle navigation');
     document.querySelector('#scrollTop').setAttribute('aria-label', isVi ? 'Về đầu trang' : 'Back to top');
     document.documentElement.lang = isVi ? 'vi' : 'en';
     document.dispatchEvent(new Event('portfolio-language'));

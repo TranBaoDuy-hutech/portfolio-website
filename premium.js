@@ -35,20 +35,46 @@ function setupFeedback(reducedMotion, tiltEnabled) {
   const panels = document.querySelectorAll('#about .row, .experience-card, #projects article, .skill-card, #certificates .card, #contact .rounded');
   for (const panel of panels) {
     panel.classList.add('glass-panel');
+    const project = panel.matches('#projects article');
+    const skill = panel.matches('.skill-card');
+    let frame = 0;
+    let latest;
     function light(event) {
       if (reducedMotion.matches) return;
       const rect = panel.getBoundingClientRect();
+      if (event.type === 'pointermove') {
+        const x = (event.clientX - rect.left) / rect.width - .5;
+        const y = (event.clientY - rect.top) / rect.height - .5;
+        if (project) {
+          panel.style.setProperty('--tilt-x', -4 * y + 'deg');
+          panel.style.setProperty('--tilt-y', 6 * x + 'deg');
+        }
+        if (skill) {
+          panel.style.setProperty('--pointer-x', x);
+          panel.style.setProperty('--pointer-y', y);
+        }
+        panel.classList.add('lit');
+      }
       panel.style.setProperty('--edge-x', (event.clientX - rect.left) + 'px');
       panel.style.setProperty('--edge-y', (event.clientY - rect.top) + 'px');
     }
     panel.addEventListener('pointerdown', light);
     panel.addEventListener('pointermove', event => {
       if (tiltEnabled.matches && event.pointerType !== 'touch') {
-        panel.classList.add('lit');
-        light(event);
+        latest = event;
+        if (!frame) frame = requestAnimationFrame(() => {
+          frame = 0;
+          light(latest);
+        });
       }
     });
-    panel.addEventListener('pointerleave', () => panel.classList.remove('lit'));
+    panel.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      latest = null;
+      panel.classList.remove('lit');
+      for (const prop of ['--tilt-x', '--tilt-y', '--pointer-x', '--pointer-y']) panel.style.removeProperty(prop);
+    });
   }
   document.addEventListener('pointerdown', event => {
     if (reducedMotion.matches || !event.isPrimary || event.button !== 0) return;
@@ -215,7 +241,7 @@ function setupSectionTransitions(reducedMotion) {
   document.querySelectorAll(reveal.join(',')).forEach(item => observer.observe(item));
 }
 
-function setupChapters(navbar, items, reducedMotion) {
+function setupChapters(navbar, items) {
   const chapters = [navbar.querySelector('.navbar-brand'), ...items.map(item => item.link)];
   const rail = document.createElement('div');
   rail.className = 'chapter-rail';
@@ -243,14 +269,9 @@ function setupChapters(navbar, items, reducedMotion) {
   navbar.after(rail);
   navbar.append(strip);
 
-  const streak = document.createElement('div');
-  streak.className = 'scene-streak';
-  const wash = document.createElement('div');
-  wash.className = 'scene-wash';
   const aurora = document.createElement('div');
   aurora.className = 'aurora';
-  document.querySelector('.ambient').append(aurora, wash, streak);
-  let previous = 0;
+  document.querySelector('.ambient').append(aurora);
   function activate(item) {
     const next = items.indexOf(item) + 1;
     rail.style.setProperty('--chapter', next);
@@ -260,21 +281,6 @@ function setupChapters(navbar, items, reducedMotion) {
       strip.children[i].classList.toggle('is-current', i === next);
       strip.children[i].classList.toggle('is-past', i < next);
     });
-    if (next !== previous && !reducedMotion.matches && streak.animate) {
-      wash.getAnimations().forEach(effect => effect.cancel());
-      wash.animate([
-        { transform: 'translateY(48vh) rotate(-9deg) scaleY(.48)', opacity: 0 },
-        { transform: 'translateY(0) rotate(3deg) scaleY(1)', opacity: .42, offset: .46 },
-        { transform: 'translateY(-48vh) rotate(11deg) scaleY(.5)', opacity: 0 }
-      ], { duration: 900, easing: 'ease-in-out', direction: next > previous ? 'normal' : 'reverse' });
-      streak.getAnimations().forEach(effect => effect.cancel());
-      streak.animate([
-        { transform: 'translate3d(-110%,0,0) rotate(-18deg)', opacity: 0 },
-        { opacity: .86, offset: .32 },
-        { transform: 'translate3d(105vw,-32vw,0) rotate(-18deg)', opacity: 0 }
-      ], { duration: 1250, direction: next > previous ? 'normal' : 'reverse' });
-    }
-    previous = next;
   }
   activate();
   return activate;
@@ -681,7 +687,7 @@ function setupProjectDetails(reducedMotion, projects) {
 }
 
 function setupPointerEffects(enabled) {
-  const targets = document.querySelectorAll('.hero-avatar, .hero-buttons a, .skill-card, .contact-action');
+  const targets = document.querySelectorAll('.hero-avatar, .hero-buttons a, .contact-action');
   for (const target of targets) {
     target.addEventListener('pointermove', event => {
       if (!enabled.matches || event.pointerType === 'touch') return;
@@ -813,8 +819,6 @@ function setupSearch(projects) {
   }
   function open() {
     if (document.querySelector('dialog[open]')) return;
-    const menu = document.getElementById('navbarNav');
-    if (menu.classList.contains('show')) window.bootstrap?.Collapse.getOrCreateInstance(menu, {toggle:false}).hide();
     buildIndex();
     field.value = '';
     render();
@@ -860,20 +864,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setupSearch(projects);
   setupFeedback(reducedMotion, tiltEnabled);
   setupPointerEffects(tiltEnabled);
-  for (const card of document.querySelectorAll('#projects .card')) {
-    card.addEventListener('pointermove', event => {
-      if (!tiltEnabled.matches || event.pointerType === 'touch') return;
-      const bounds = card.parentElement.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width - .5;
-      const y = (event.clientY - bounds.top) / bounds.height - .5;
-      card.style.setProperty('--tilt-x', `${-4 * y}deg`);
-      card.style.setProperty('--tilt-y', `${6 * x}deg`);
-    });
-    card.addEventListener('pointerleave', () => {
-      card.style.removeProperty('--tilt-x');
-      card.style.removeProperty('--tilt-y');
-    });
-  }
 
   const timeline = document.querySelector('.experience-list');
   const cursor = document.createElement('span');
@@ -882,8 +872,6 @@ document.addEventListener('DOMContentLoaded', () => {
   timeline.append(cursor);
   const jobs = timeline.querySelectorAll('.experience-card');
   const navbar = document.querySelector('nav');
-  const menu = document.getElementById('navbarNav');
-  const menuToggle = navbar.querySelector('.navbar-toggler');
   document.addEventListener('portfolio-language', () => {
     if (reducedMotion.matches) return;
     const visible = [...document.querySelectorAll('main section')].filter(section => {
@@ -894,10 +882,6 @@ document.addEventListener('DOMContentLoaded', () => {
       section.animate([{ opacity: .68 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
     }
   });
-  document.addEventListener('pointerdown', event => {
-    if (!menu.classList.contains('show') || navbar.contains(event.target) || !menuToggle.getClientRects().length) return;
-    window.bootstrap?.Collapse.getOrCreateInstance(menu, { toggle: false }).hide();
-  });
   const scrollTop = document.getElementById('scrollTop');
   const dockLinks = document.querySelectorAll('.mobile-dock a');
   const navItems = [...navbar.querySelectorAll('.nav-link')].map(link => ({
@@ -905,7 +889,7 @@ document.addEventListener('DOMContentLoaded', () => {
     section: document.getElementById(link.hash.slice(1))
   }));
   const progress = document.getElementById('reading-progress');
-  const activateChapter = setupChapters(navbar, navItems, reducedMotion);
+  const activateChapter = setupChapters(navbar, navItems);
   const ambient = document.querySelector('.ambient');
   const light = ambient.querySelector('.cursor-light');
   let lightFrame = 0;
@@ -930,68 +914,57 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   let anchorOffset = 100;
   let frame = 0;
-  let currentSection;
+  let currentSection = null;
   let lastScroll = window.scrollY;
-  let lastTime = performance.now();
-  let resetWave;
   let travel = 0;
   function showHeader() {
     travel = 0;
     navbar.classList.remove('nav-away');
   }
   navbar.addEventListener('focusin', showHeader);
-  menu.addEventListener('show.bs.collapse', showHeader);
 
+  let previousFraction;
   function updateScrollState() {
     frame = 0;
-    const now = performance.now();
     const delta = window.scrollY - lastScroll;
-    const speed = delta / Math.max(16, now - lastTime);
     lastScroll = window.scrollY;
-    lastTime = now;
     const bounds = timeline.getBoundingClientRect();
     const elapsed = reducedMotion.matches ? bounds.height : window.innerHeight * .65 - bounds.top;
     const fraction = Math.min(1, Math.max(0, elapsed / bounds.height));
-    timeline.style.setProperty('--timeline-progress', fraction);
-    timeline.classList.toggle('tracking', fraction > 0 && fraction < 1);
-    for (const job of jobs) {
-      job.classList.toggle('is-reached', elapsed >= job.offsetTop + 38);
-    }
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    // Read geometry before updating styles to avoid layout work between writes.
+    const activeItem = ratio >= .999
+      ? navItems.at(-1)
+      : navItems.findLast(({ section }) => section.getBoundingClientRect().top <= anchorOffset + 24);
+    if (fraction !== previousFraction) {
+      previousFraction = fraction;
+      const reached = Array.from(jobs, job => elapsed >= job.offsetTop + 38);
+      timeline.style.setProperty('--timeline-progress', fraction);
+      timeline.classList.toggle('tracking', fraction > 0 && fraction < 1);
+      jobs.forEach((job, i) => job.classList.toggle('is-reached', reached[i]));
+    }
     if (desktop.matches || reducedMotion.matches || window.scrollY < 150 || ratio >= .995 ||
-        menu.matches('.show, .collapsing') || navbar.matches(':has(:focus-visible)')) {
+        navbar.matches(':has(:focus-visible)')) {
       showHeader();
     } else if (delta) {
       travel = travel * delta < 0 ? delta : travel + delta;
       if (travel > 84) navbar.classList.add('nav-away');
       if (travel < -12) showHeader();
     }
-    progress.style.setProperty('--reading-progress', ratio);
-    scrollTop.style.setProperty('--reading-progress', ratio);
-    if (!reducedMotion.matches) {
-      // Tie the wave to distance travelled so opening more projects doesn't move it.
-      const phase = window.scrollY / 860;
-      ambient.style.setProperty('--drift', Math.sin(phase).toFixed(3));
-      ambient.style.setProperty('--depth', Math.cos(phase).toFixed(3));
-      if (delta) {
-        ambient.style.setProperty('--wave-angle', Math.max(-5, Math.min(5, speed * 2)) + 'deg');
-        clearTimeout(resetWave);
-        resetWave = setTimeout(() => ambient.style.removeProperty('--wave-angle'), 120);
-      }
+    if (window.innerWidth >= 768) {
+      progress.style.setProperty('--reading-progress', ratio);
+      scrollTop.style.setProperty('--reading-progress', ratio);
     }
     navbar.classList.toggle('scrolled', window.scrollY > 50);
     scrollTop.classList.toggle('visible', window.scrollY > 500);
 
-    const activeItem = ratio >= .999
-      ? navItems.at(-1)
-      : navItems.findLast(({ section }) => section.getBoundingClientRect().top <= anchorOffset + 24);
+    if (activeItem === currentSection) return;
     for (const link of dockLinks) {
       if (link.hash === (activeItem?.link.hash || '#hero')) {
         if (!link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
       } else link.removeAttribute('aria-current');
     }
-    if (activeItem === currentSection) return;
 
     currentSection = activeItem;
     activateChapter(activeItem);
@@ -1009,10 +982,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function measureNavbar() {
-    if (!menu.matches('.show, .collapsing') || window.matchMedia('(min-width: 992px)').matches) {
-      anchorOffset = navbar.offsetHeight + 16;
-      document.documentElement.style.setProperty('--anchor-offset', `${anchorOffset}px`);
-    }
+    anchorOffset = navbar.offsetHeight + 16;
+    document.documentElement.style.setProperty('--anchor-offset', `${anchorOffset}px`);
     scheduleScrollUpdate();
   }
 
@@ -1024,14 +995,6 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
   window.addEventListener('resize', measureNavbar);
   reducedMotion.addEventListener('change', scheduleScrollUpdate);
-  menu.addEventListener('hidden.bs.collapse', measureNavbar);
-  navbar.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !window.bootstrap || !menu.classList.contains('show') || !menuToggle.getClientRects().length) return;
-
-    event.preventDefault();
-    window.bootstrap.Collapse.getOrCreateInstance(menu, { toggle: false }).hide();
-    menuToggle.focus();
-  });
   document.querySelector('.more-projects').addEventListener('toggle', scheduleScrollUpdate);
   measureNavbar();
 
@@ -1047,12 +1010,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!target) return;
 
       // Preserve native fragment navigation and its browser history.
-      const closesMenu = anchor.closest('#navbarNav') && menu.classList.contains('show');
-      if (closesMenu) {
-        window.bootstrap?.Collapse.getOrCreateInstance(menu, { toggle: false }).hide();
-      }
       const heading = target.querySelector('h1, h2');
-      if (heading && (closesMenu || event.detail === 0)) {
+      if (heading && event.detail === 0) {
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
       }
