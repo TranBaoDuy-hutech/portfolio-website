@@ -888,8 +888,14 @@ function setupSearch(projects) {
   function translate() {
     const label = localized('Search', 'Tìm kiếm');
     dock.setAttribute('aria-label', localized('Shortcuts', 'Lối tắt'));
-    const labels = localized(['Home', 'Projects', 'Experience', 'Skills', 'Contact'], ['Đầu trang', 'Dự án', 'Kinh nghiệm', 'Kỹ năng', 'Liên hệ']);
-    dock.querySelectorAll('span').forEach((span, i) => span.textContent = labels[i]);
+    const labels = {
+      '#hero': localized('Home', 'Đầu trang'),
+      '#experience': localized('Experience', 'Kinh nghiệm'),
+      '#projects': localized('Projects', 'Dự án'),
+      '#skills': localized('Skills', 'Kỹ năng'),
+      '#contact': localized('Contact', 'Liên hệ')
+    };
+    dock.querySelectorAll('a').forEach(link => link.querySelector('span').textContent = labels[link.hash]);
     triggers.forEach(button => {
       const shortcut = button.querySelector('kbd')?.textContent;
       button.setAttribute('aria-label', shortcut ? label + ' ' + shortcut : label);

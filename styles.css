@@ -3265,7 +3265,7 @@ html:has(#quick-search[open]) { overflow: hidden; }
     z-index: 1045;
     display: grid;
     --slot-width: 18.5%;
-    grid-template-columns: var(--slot-width) var(--slot-width) 26% var(--slot-width) var(--slot-width);
+    grid-template-columns: var(--slot-width) 26% repeat(3, var(--slot-width));
     margin-inline: auto;
     padding: 5px;
     width: min(calc(100% - 12px), 440px);
@@ -3398,8 +3398,8 @@ html:has(#quick-search[open]) { overflow: hidden; }
     transform: translateX(var(--dock-offset, 0%)) scaleX(var(--dock-scale, 1));
   }
   .mobile-dock:has(a[aria-current])::before { opacity: 1; }
-  .mobile-dock:has(a[href="#projects"][aria-current]) { --dock-offset: 100%; }
-  .mobile-dock:has(a[href="#experience"][aria-current]) { --dock-offset: calc(50% / .185 - 50%); --dock-scale: 1.4; }
+  .mobile-dock:has(a[href="#experience"][aria-current]) { --dock-offset: calc(31.5% / .185 - 50%); --dock-scale: 1.4; }
+  .mobile-dock:has(a[href="#projects"][aria-current]) { --dock-offset: calc(44.5% / .185); }
   .mobile-dock:has(a[href="#skills"][aria-current]) { --dock-offset: calc(100% / .185 - 200%); }
   .mobile-dock:has(a[href="#contact"][aria-current]) { --dock-offset: calc(100% / .185 - 100%); }
 }
