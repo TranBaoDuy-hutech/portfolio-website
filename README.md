@@ -27,7 +27,7 @@ The website presents professional experience, technical skills, selected project
 | Structure | HTML5 |
 | Styling | CSS3 |
 | Interactivity | Vanilla JavaScript |
-| UI framework | Bootstrap 5.3.2 |
+| Responsive layout | Local CSS Grid and Flexbox |
 | Scroll animations | Intersection Observer and CSS |
 | Typography | Google Fonts — Inter |
 
@@ -117,7 +117,6 @@ Edit `styles.css` for the main layout, responsive behavior, and Premium Dark Tec
 
 The page loads these resources from CDNs:
 
-- [Bootstrap 5.3.2](https://getbootstrap.com/)
 - [Devicon](https://devicon.dev/) for technology icons near the skills section.
 - [Google Fonts — Inter](https://fonts.google.com/specimen/Inter)
 

@@ -890,7 +890,10 @@ function setupSearch(projects) {
     dock.setAttribute('aria-label', localized('Shortcuts', 'Lối tắt'));
     const labels = localized(['Home', 'Projects', 'Experience', 'Skills', 'Contact'], ['Đầu trang', 'Dự án', 'Kinh nghiệm', 'Kỹ năng', 'Liên hệ']);
     dock.querySelectorAll('span').forEach((span, i) => span.textContent = labels[i]);
-    triggers.forEach(button => button.setAttribute('aria-label', label));
+    triggers.forEach(button => {
+      const shortcut = button.querySelector('kbd')?.textContent;
+      button.setAttribute('aria-label', shortcut ? label + ' ' + shortcut : label);
+    });
     dialog.setAttribute('aria-label', label);
     dialog.querySelector('button').setAttribute('aria-label', localized('Close', 'Đóng'));
     field.setAttribute('aria-label', label);

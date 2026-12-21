@@ -130,7 +130,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.about-links a').forEach((link, i) => {
       link.querySelector('strong').textContent = String(counts[i]).padStart(2, '0');
       link.querySelector('span').textContent = labels[i];
-      link.setAttribute('aria-label', counts[i] + ' ' + labels[i]);
     });
     skillHeadings.forEach((heading, index) => {
       const english = originalSkillHeadings[index];
