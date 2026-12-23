@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     headings: ['Về tôi', 'Kinh nghiệm làm việc', 'Kỹ năng chuyên môn', 'Dự án tiêu biểu', 'Chứng chỉ & Thành tựu', 'Kết nối với tôi'],
     projectButton: 'Xem dự án',
     resume: 'Xem CV',
-    about: '<p>Mình là <strong>Full-Stack Developer</strong>, tốt nghiệp kỹ sư Công nghệ thông tin tại HUTECH, chuyên ngành Kỹ thuật phần mềm.</p><p>Tại UEF, mình phát triển các công cụ nội bộ với ASP.NET Core, Node.js và React. Mình cũng đã xây dựng ứng dụng quản lý trường học bằng Flutter và website tham quan du lịch 3D.</p>',
+    about: '<p>Mình là <strong>Full-Stack Developer</strong>, tốt nghiệp kỹ sư Công nghệ thông tin tại HUTECH, chuyên ngành Kỹ thuật phần mềm.</p><p>Mình phát triển ứng dụng web và REST API. Mình cũng đã xây dựng ứng dụng quản lý trường học bằng Flutter và website du lịch cho phép người dùng tham quan các địa danh trong không gian 3D.</p>',
     experienceBullets: [
       'Phát triển và bảo trì các chức năng của ứng dụng web nội bộ bằng ASP.NET Core và Node.js, tuân theo kiến trúc hệ thống và quy ước hiện có của dự án.',
       'Triển khai chức năng backend, nghiệp vụ và các RESTful API endpoint để hỗ trợ quy trình ứng dụng và tích hợp frontend.',

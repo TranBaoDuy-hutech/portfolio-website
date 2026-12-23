@@ -2023,7 +2023,8 @@ footer p {
 @media (hover: none), (prefers-reduced-motion: reduce) {
   #projects .card:hover { transform: none; }
 }
-@media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 767.98px) and (prefers-reduced-motion: no-preference),
+       (min-width: 768px) and (max-width: 991.98px) and (max-height: 930px) and (prefers-reduced-motion: no-preference) {
   #hero .hero-avatar {
     --outer-track: min(214px, 50vw - 48px);
     --track-gap: 76px;
@@ -2067,38 +2068,24 @@ footer p {
     color: #d8faff;
   }
 }
-/* One track keeps labels clear of the portrait and the bottom bar. */
+/* Compact labels leave room for both tracks on short or narrow screens. */
 @media (max-width: 479.98px) and (prefers-reduced-motion: no-preference),
        (min-width: 480px) and (max-width: 991.98px) and (max-height: 930px) and (prefers-reduced-motion: no-preference) {
   #hero .hero-avatar {
-    --outer-track: min(50vw - 36px, max(114px, 50svh - 206px), 176px);
-    --inner-track: var(--outer-track);
-    --portrait: min(208px, calc(2 * var(--outer-track) - 78px));
+    --outer-track: min(50vw - 34px, max(126px, 50svh - 206px), 176px);
+    --track-gap: 59px;
     min-height: calc(2 * var(--outer-track) + 38px);
     padding: 0;
   }
   @media (min-width: 480px) {
     #hero .hero-avatar {
       --outer-track: clamp(150px, 50svh - 264px, 200px);
-      --portrait: min(250px, calc(2 * var(--outer-track) - 96px));
     }
   }
   #hero .hero-avatar .avatar-circle {
-    width: var(--portrait);
-    height: auto;
-    aspect-ratio: 1;
-    padding: 4px;
+    width: calc(2 * var(--inner-track) - 58px);
   }
-  #hero .skills-orbit { --outer-track: inherit; --inner-track: inherit; }
-  #hero .skills-orbit::before { display: none; }
-  #hero .skills-orbit .orbit-skill:nth-child(n) {
-    --orbit-duration: 38s;
-    --orbit-radius: var(--outer-track);
-    font-size: 11px;
-    padding: 4px;
-    animation-delay: calc(-1 * var(--i) * var(--orbit-duration) / 12);
-    animation-direction: normal;
-  }
+  #hero .orbit-skill { padding: 4px; }
   #hero .orbit-skill span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

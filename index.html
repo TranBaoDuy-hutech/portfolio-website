@@ -29,7 +29,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Tran Bao Duy, Full-Stack Developer specializing in web, mobile and REST APIs">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="styles.css?v=portfolio-6" as="style">
+  <link rel="preload" href="styles.css?v=aurora-1" as="style">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet"
@@ -1101,8 +1101,9 @@
       }
     }
   </style>
-  <link href="styles.css?v=portfolio-6" rel="stylesheet">
+  <link href="styles.css?v=aurora-1" rel="stylesheet">
   <link href="language.css" rel="stylesheet">
+  <link href="aurora.css?v=6" rel="stylesheet">
 </head>
 
 <body>
@@ -1190,12 +1191,26 @@
   <main>
   <!-- Hero Section -->
   <section id="hero">
+    <div class="sky" aria-hidden="true"></div>
     <canvas class="hero-ribbon" aria-hidden="true"></canvas>
+    <canvas class="hero-ribbon silk" aria-hidden="true"></canvas>
+    <svg class="hero-ribbon wave-light" viewBox="0 0 1400 700" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <path id="crest" pathLength="100" d="M-25 508 C325 860 650 285 940 405 C1120 505 1280 375 1430 76"/>
+        <path id="glint" pathLength="100" d="M-25 445 C325 979 650 65 940 369 C1120 590 1280 246 1430 -23"/>
+      </defs>
+      <g fill="none" stroke-linecap="round">
+        <use href="#crest" class="wake"/>
+        <use href="#crest" class="spark"/>
+        <use href="#glint" class="wake"/>
+        <use href="#glint" class="spark"/>
+      </g>
+    </svg>
     <canvas class="constellation" aria-hidden="true"></canvas>
     <div class="hero-container">
       <div class="hero-content">
         <h2 class="role">Full-Stack Developer</h2>
-        <h1>Tran Bao Duy</h1>
+        <h1>Tran <span class="surname">Bao Duy</span></h1>
         <div class="hero-location">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
           <span>Ho Chi Minh City, Vietnam</span>
@@ -1262,7 +1277,7 @@
       </div>
       <div class="col-lg-9 about-copy">
         <p>I’m a <strong>Full-Stack Developer</strong> with an engineering degree in Information Technology from HUTECH, specializing in Software Engineering.</p>
-        <p>At UEF, I build internal tools with ASP.NET Core, Node.js and React. My other projects range from a school app built with Flutter to interactive 3D tours.</p>
+        <p>I build web applications and REST APIs. My projects include a school management app built with Flutter and a travel website with interactive 3D tours.</p>
       </div>
       <div class="about-links">
         <a href="#projects"><strong>08</strong><span>Projects</span></a>
@@ -1279,6 +1294,7 @@
 
       <article class="experience-card">
         <div class="experience-header">
+          <span class="company-mark" aria-hidden="true">UEF</span>
           <div>
             <h3>Full-stack Developer</h3>
             <p class="experience-company">IT & Digital Transformation Department · UEF</p>
@@ -1307,6 +1323,7 @@
 
       <article class="experience-card">
         <div class="experience-header">
+          <span class="company-mark nasani" aria-hidden="true">Nasani</span>
           <div>
             <h3>Business Analyst Intern</h3>
             <p class="experience-company">Nasani</p>
@@ -1543,7 +1560,7 @@
           <div class="row g-4">
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-java-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/java.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Java</h4>
                 <p class="mb-0">Spring Boot development</p>
               </div>
@@ -1551,7 +1568,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-csharp-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/csharp.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>C#</h4>
                 <p class="mb-0">.NET development</p>
               </div>
@@ -1559,7 +1576,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-php-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/php.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>PHP</h4>
                 <p class="mb-0">MVC web development</p>
               </div>
@@ -1567,7 +1584,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-python-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/python.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Python</h4>
                 <p class="mb-0">Flask / FastAPI APIs</p>
               </div>
@@ -1584,7 +1601,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-spring-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/spring.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Spring Boot</h4>
                 <p class="mb-0">Java web framework</p>
               </div>
@@ -1592,7 +1609,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-dotnetcore-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/dotnetcore.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>ASP.NET Core</h4>
                 <p class="mb-0">Web API & MVC</p>
               </div>
@@ -1600,7 +1617,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-nodejs-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/nodejs.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Node.js</h4>
                 <p class="mb-0">Express.js backend</p>
               </div>
@@ -1608,6 +1625,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
+                <img class="tech-logo" src="images/tech/api.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>RESTful API</h4>
                 <p class="mb-0">API architecture</p>
               </div>
@@ -1625,7 +1643,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-html5-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/html5.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>HTML</h4>
                 <p class="mb-0">Web structure</p>
               </div>
@@ -1633,7 +1651,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-css3-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/css3.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>CSS</h4>
                 <p class="mb-0">Responsive design</p>
               </div>
@@ -1641,7 +1659,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-javascript-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/javascript.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>JavaScript</h4>
                 <p class="mb-0">Frontend logic</p>
               </div>
@@ -1649,7 +1667,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-react-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/react.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>React</h4>
                 <p class="mb-0">Component-based UI development</p>
               </div>
@@ -1657,7 +1675,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-threejs-original" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/threejs.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Three.js</h4>
                 <p class="mb-0">3D web rendering</p>
               </div>
@@ -1675,7 +1693,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-flutter-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/flutter.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Flutter</h4>
                 <p class="mb-0">Cross-platform mobile</p>
               </div>
@@ -1683,7 +1701,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-dart-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/dart.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Dart</h4>
                 <p class="mb-0">Flutter programming</p>
               </div>
@@ -1698,6 +1716,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
+                <img class="tech-logo" src="images/tech/api.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>REST API</h4>
                 <p class="mb-0">Mobile API integration</p>
               </div>
@@ -1715,7 +1734,7 @@
 
             <div class="col-lg-4 col-md-6">
               <div class="skill-card">
-                <i class="devicon-microsoftsqlserver-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/microsoftsqlserver.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>SQL Server</h4>
                 <p class="mb-0">Microsoft database</p>
               </div>
@@ -1723,7 +1742,7 @@
 
             <div class="col-lg-4 col-md-6">
               <div class="skill-card">
-                <i class="devicon-mysql-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/mysql.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>MySQL</h4>
                 <p class="mb-0">Relational database</p>
               </div>
@@ -1731,7 +1750,7 @@
 
             <div class="col-lg-4 col-md-6">
               <div class="skill-card">
-                <i class="devicon-postgresql-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/postgresql.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>PostgreSQL</h4>
                 <p class="mb-0">Advanced database</p>
               </div>
@@ -1749,7 +1768,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-vscode-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/vscode.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>VS Code</h4>
                 <p class="mb-0">Code editor</p>
               </div>
@@ -1757,7 +1776,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-intellij-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/intellij.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>IntelliJ IDEA</h4>
                 <p class="mb-0">Java & Spring Boot IDE</p>
               </div>
@@ -1765,7 +1784,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-visualstudio-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/visualstudio.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Visual Studio</h4>
                 <p class="mb-0">.NET IDE</p>
               </div>
@@ -1773,7 +1792,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-androidstudio-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/androidstudio.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Android Studio</h4>
                 <p class="mb-0">Mobile development</p>
               </div>
@@ -1781,7 +1800,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-git-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/git.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Git / GitHub</h4>
                 <p class="mb-0">Version control</p>
               </div>
@@ -1799,7 +1818,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-figma-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/figma.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Figma</h4>
                 <p class="mb-0">UI/UX design</p>
               </div>
@@ -1807,7 +1826,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-canva-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/canva.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Canva</h4>
                 <p class="mb-0">Design tool</p>
               </div>
@@ -1815,7 +1834,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-postman-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/postman.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Postman</h4>
                 <p class="mb-0">API testing</p>
               </div>
@@ -1823,7 +1842,7 @@
 
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
-                <i class="devicon-swagger-plain" aria-hidden="true"></i>
+                <img class="tech-logo" src="images/tech/swagger.svg" width="44" height="44" alt="" loading="lazy">
                 <h4>Swagger</h4>
                 <p class="mb-0">API documentation</p>
               </div>
@@ -2008,8 +2027,9 @@
   </button>
 
   <!-- Scripts -->
-  <script src="language.js?v=portfolio-5"></script>
-  <script src="premium.js?v=portfolio-6"></script>
+  <script src="language.js?v=aurora-4"></script>
+  <script src="premium.js?v=aurora-3"></script>
+  <script src="aurora.js?v=1"></script>
 </body>
 
 </html>

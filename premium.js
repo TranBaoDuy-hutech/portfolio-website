@@ -45,7 +45,7 @@ function setupPortrait(reducedMotion) {
   let pulse;
   portrait.addEventListener('click', () => {
     if (reducedMotion.matches || pulse?.playState === 'running') return;
-    const timing = { duration: 560, easing: 'cubic-bezier(.2,.7,.25,1)' };
+    const timing = { duration: 720, easing: 'cubic-bezier(.2,.7,.25,1)' };
     pulse = orbit.animate({ scale: ['1', innerWidth < 768 ? '1.045' : '1.085', '1'] }, timing);
     portrait.animate({ scale: ['1', '.95', '1.025', '1'] }, timing);
   });
@@ -216,22 +216,7 @@ function setupSkills(reducedMotion) {
 
 function setupSectionTransitions(reducedMotion) {
   const hero = document.getElementById('hero');
-  const skills = document.getElementById('skills');
-  const icons = document.createElement('link');
-  icons.rel = 'stylesheet';
-  icons.href = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css';
-  if (!('IntersectionObserver' in window)) {
-    document.head.append(icons);
-    return;
-  }
-
-  const iconLoader = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    document.head.append(icons);
-    iconLoader.disconnect();
-  }, { rootMargin: '900px 0px' });
-  iconLoader.observe(skills);
-
+  if (!('IntersectionObserver' in window)) return;
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       const item = entry.target;
@@ -314,55 +299,128 @@ function setupChapters(navbar, items) {
   return activate;
 }
 
-// A single raster layer behind the moving orbit. No per-frame canvas work.
-function setupRibbon() {
-  const canvas = document.querySelector('#hero .hero-ribbon');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  function draw() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3400000 / (w * h)));
-    canvas.width = Math.round(w * ratio);
-    canvas.height = Math.round(h * ratio);
-    ctx.scale(canvas.width / 1200, canvas.height / 760);
-    const ink = ctx.createLinearGradient(0, 680, 1100, 180);
-    for (const [at, color] of [[0,'#00e0ff'],[.26,'#00bffc'],[.53,'#173eff'],[.77,'#6826ff'],[1,'#b660fa']]) {
-      ink.addColorStop(at, color);
-    }
-    ctx.strokeStyle = ink;
-    // The two families of curves cross at the portrait, leaving the type clear.
-    const compact = w < 900;
-    for (let i = 0; i <= 156; i++) {
-      const t = i / 156;
-      ctx.lineWidth = i % 6 ? 1.3 : 2.3;
-      ctx.globalAlpha = .12 + .72 * Math.sin(t * Math.PI) ** 2;
+// Draw translucent rays and suspended flecks along the wave, once per resize.
+function drawAurora(ctx) {
+  ctx.save();
+  // Keep the same star pattern while the browser address bar changes height.
+  let seed = 37;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const colors = ['#00defb', '#5466ff', '#bd50ff', '#ff77ca'];
+  for (let i = 0; i < 710; i++) {
+    const x = i * 2;
+    const u = x / 1400;
+    const y = 583 - 190*u + 67*Math.sin(9*u) - 200*Math.pow(u, 8);
+    const strength = .32 + .68*Math.pow(Math.sin(u*10 + .4), 2);
+    const h = (105 + 180*strength + 67*Math.cos(u*29)) * (.45 + u);
+    const ray = ctx.createLinearGradient(x, y - h, x, y + 45);
+    const ink = colors[Math.min(3, Math.floor(u*3.35 + rand()*.3))];
+    ray.addColorStop(0, ink+'00');
+    ray.addColorStop(.59, ink+'35');
+    ray.addColorStop(.88, ink+'9c');
+    ray.addColorStop(1, ink+'00');
+    ctx.globalAlpha = (.1 + rand()*.28)*strength;
+    ctx.strokeStyle = ray;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x, y + 45);
+    ctx.quadraticCurveTo(x + 25, y - .42*h, x + .5*h, y - h);
+    ctx.stroke();
+    if (rand() < .38) {
+      const px = x + 45*rand(), py = y + (rand()-.56)*165;
+      const radius = .45 + Math.pow(rand(), 5)*2;
+      ctx.globalAlpha = .3 + .65*rand();
+      ctx.fillStyle = rand() > .55 ? '#f4ffff' : ink;
       ctx.beginPath();
-      if (compact) {
-        ctx.moveTo(-40, 160 + 390*t);
-        ctx.bezierCurveTo(310, 760 - 590*t, 805, 630 + 180*t, 1250, -90 + 480*t);
-      } else {
-        ctx.moveTo(-40, 652 + 188*t);
-        ctx.bezierCurveTo(340, 1050 - t*330, 465 + 270*t, 250 + 450*t, 845, 441);
-        ctx.bezierCurveTo(1050, 560 - 330*t, 1110, -50 + t*620, 1270, 55 + t*350);
-      }
-      ctx.stroke();
-    }
-    ctx.globalAlpha = .68;
-    ctx.lineWidth = 1.1;
-    for (let i = 0; i < 24; i++) {
-      ctx.beginPath();
-      if (compact) {
-        ctx.moveTo(-30, 660 - i*6);
-        ctx.bezierCurveTo(350, 780, 700, 110 - i*10, 1240, 370 + 8*i);
-      } else {
-        ctx.moveTo(260, 790 + 4*i);
-        ctx.bezierCurveTo(760, 745 - i*22, 655, -120 + i*20, 1280, 270 - 9*i);
-      }
-      ctx.stroke();
+      ctx.arc(px, py, radius, 0, 2*Math.PI);
+      ctx.fill();
     }
   }
-  new ResizeObserver(draw).observe(canvas);
+  ctx.restore();
+}
+
+// Paint the two wave layers only on resize. CSS moves them independently.
+function setupRibbon(hero, reducedMotion) {
+  const layers = hero.querySelectorAll('.hero-ribbon');
+  const observer = new ResizeObserver(entries => {
+    for (const { target: canvas } of entries) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!ctx || !w || !h) continue;
+      const silk = canvas.classList.contains('silk');
+      const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(1800000 / (w * h)));
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+      ctx.scale(canvas.width / 1400, canvas.height / 700);
+      const gradient = ctx.createLinearGradient(0, 0, 1400, 0);
+      const colors = silk ? ['#64faff','#15caff','#8991ff','#ef87ff','#ff98ca']
+                          : ['#04aaff','#14e3dc','#4159ff','#a054ff','#ff75ba'];
+      colors.forEach((color, i) => gradient.addColorStop(i / 4, color));
+      ctx.strokeStyle = gradient;
+      if (!silk) drawAurora(ctx);
+      const strands = silk ? 42 : 92;
+      for (let i = -strands; i <= strands; i++) {
+        const t = i / strands;
+        ctx.globalAlpha = .055 + (silk ? .36 : .57) * (1 - Math.abs(t)) ** 3;
+        ctx.lineWidth = i === 0 ? 3 : i % 9 ? 1 : 1.8;
+        ctx.beginPath();
+        if (silk) {
+          ctx.moveTo(-30, 635 + 86*t);
+          ctx.bezierCurveTo(515, 750 - 180*t, 720, 50 + 220*t, 1450, 385 - 124*t);
+        } else {
+          ctx.moveTo(-25, 508 + t * 114);
+          ctx.bezierCurveTo(325, 860 - t * 215, 650, 285 + t * 400, 940, 405 + t * 65);
+          ctx.bezierCurveTo(1120, 505 - t * 155, 1280, 375 + t * 235, 1430, 76 + t * 180);
+        }
+        ctx.stroke();
+      }
+    }
+  });
+  hero.querySelectorAll('canvas.hero-ribbon').forEach(layer => observer.observe(layer));
+
+  let frame = 0;
+  function steer(x, y) {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      layers.forEach(layer => {
+        const shift = layer.classList.contains('silk') ? -1 : 1;
+        layer.style.translate = (x * shift * 24) + 'px ' + (y * shift * 40) + 'px';
+      });
+    });
+  }
+  hero.addEventListener('pointermove', event => {
+    if (reducedMotion.matches || event.pointerType === 'touch') return;
+    const box = hero.getBoundingClientRect();
+    steer((event.clientX - box.left) / box.width - .5, (event.clientY - box.top) / box.height - .5);
+  });
+  hero.addEventListener('pointerleave', () => steer(0, 0));
+  reducedMotion.addEventListener('change', () => steer(0, 0));
+
+  // Click fires after a tap, so scrolling on a phone does not trigger ripples.
+  hero.addEventListener('click', event => {
+    if (reducedMotion.matches || event.target.closest('a,button,.hero-content,.orbit-skill')) return;
+    const box = hero.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'sky-ripple';
+    ripple.setAttribute('aria-hidden', 'true');
+    ripple.style.left = (event.clientX - box.left) + 'px';
+    ripple.style.top = (event.clientY - box.top) + 'px';
+    // Keep rapid taps bounded and let each burst clean up its own particles.
+    if (hero.querySelectorAll('.sky-ripple').length >= 3) return;
+    hero.append(ripple);
+    for (let i = 0; i < 18; i++) {
+      const mote = document.createElement('i');
+      const angle = (i + Math.random()*.4) * 20;
+      const distance = 54 + Math.random()*94;
+      mote.style.transform = 'rotate(' + angle + 'deg) translateX(' + distance + 'px)';
+      ripple.append(mote);
+    }
+    const wave = ripple.animate([
+      { transform:'scale(.05)', opacity:0 },
+      { transform:'scale(.34)', opacity:.78, offset:.22 },
+      { transform:'scale(1)', opacity:0 }
+    ], {duration:1100, easing:'ease-out'});
+    wave.onfinish = wave.oncancel = () => ripple.remove();
+  });
 }
 
 function setupConstellation(hero, reducedMotion) {
@@ -379,13 +437,30 @@ function setupConstellation(hero, reducedMotion) {
     context.clearRect(0, 0, canvas.width, canvas.height);
     const light = document.documentElement.dataset.theme === 'light';
     const ink = light ? '37, 95, 196' : '106, 218, 255';
+    if (!light) {
+      // Small blue-white stars and a few four-point highlights.
+      for (const [i, star] of stars.entries()) {
+        context.fillStyle = i % 3 ? '#e8ffff' : '#c6baff';
+        context.globalAlpha = .36 + (i % 8) * .085;
+        context.beginPath();
+        context.arc(star.x, star.y, star.radius * .78, 0, 2 * Math.PI);
+        context.fill();
+        if (i % 13 === 0) {
+          context.fillRect(star.x - 3, star.y - .4, 6, .8);
+          context.fillRect(star.x - .4, star.y - 4, .8, 8);
+        }
+      }
+      context.globalAlpha = 1;
+      if (!pointer) return;
+    }
     const points = pointer ? [...stars, pointer] : stars;
     for (const [index, star] of stars.entries()) {
+      if (!light && Math.hypot(star.x - pointer.x, star.y - pointer.y) > 210) continue;
       context.fillStyle = 'rgba(' + ink + ', .62)';
       context.beginPath();
       context.arc(star.x, star.y, star.radius, 0, 2 * Math.PI);
       context.fill();
-      for (let next = index + 1; next < points.length; next++) {
+      for (let next = light ? index + 1 : stars.length; next < points.length; next++) {
         const other = points[next];
         const distance = Math.hypot(star.x - other.x, star.y - other.y);
         const range = other === pointer ? 210 : 152;
@@ -406,7 +481,7 @@ function setupConstellation(hero, reducedMotion) {
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     context.scale(scale, scale);
-    const count = Math.min(100, Math.round(width * height / 10500));
+    const count = Math.min(145, Math.round(width * height / 7200));
     stars = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -847,7 +922,7 @@ function setupPointerEffects(enabled) {
 }
 
 function revealName(reducedMotion) {
-  const name = document.querySelector('#hero h1');
+  const name = document.querySelector('#hero .surname');
   if (reducedMotion.matches || location.hash && location.hash !== '#hero') return;
   const original = name.textContent;
   name.setAttribute('aria-label', original);
@@ -1006,7 +1081,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupProfileMotion(reducedMotion);
   setupSkills(reducedMotion);
   setupSectionTransitions(reducedMotion);
-  setupRibbon();
+  setupRibbon(document.getElementById('hero'), reducedMotion);
   setupConstellation(document.getElementById('hero'), reducedMotion);
 
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');

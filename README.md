@@ -2,18 +2,19 @@
 
 A personal, bilingual portfolio website introducing **Tran Bao Duy**, an Information Technology Engineer specializing in Software Engineering and Full-Stack Development.
 
-The website presents professional experience, technical skills, selected projects, certificates, and contact information in a **Premium Dark Tech** interface.
+The website presents professional experience, technical skills, selected projects, certificates, and contact information in the **Aurora** theme.
 
 ## Overview
 
 - Responsive portfolio for desktop, tablet, and mobile screens.
 - English and Vietnamese language switch.
-- Hero section with animated technology orbit around the profile avatar.
+- Two animated text orbits surround the original portrait. The Aurora theme is defined in `aurora.css` and the credential gallery in `aurora.js`.
+- Technology logos are bundled locally from [Devicon v2.16.0](https://github.com/devicons/devicon/tree/v2.16.0) under the [MIT license](images/tech/LICENSE). The API icon is custom.
 - About, Experience, Skills, Projects, Certificates, and Contact sections.
 - The Projects section displays four featured projects and can expand to show four more.
 - The featured gallery supports swiping, arrow keys and 2× zoom. Captions distinguish screenshots from illustrations.
 - Featured cards use device frames while the gallery displays the original artwork.
-- Dark mode is the default. The sun/moon switch saves the selected theme in the browser.
+- Light mode is the default. The sun/moon switch saves the selected theme in the browser.
 - The skills filter starts on Backend and includes an All option for the full list.
 - Downloadable CV in PDF format.
 - Scroll progress indicator and subtle hover / motion effects.
@@ -38,7 +39,9 @@ The project is a static website. It does not require a backend, database, packag
 ```text
 portfolio/
 ├── index.html              # Main portfolio page and page content
-├── styles.css              # Main styles and Premium Dark Tech theme
+├── styles.css              # Main styles
+├── aurora.css              # Aurora theme and responsive layout
+├── aurora.js               # Credential gallery and section labels
 ├── language.css            # Language-switch related styles
 ├── language.js             # English / Vietnamese language handling
 ├── premium.js              # Scroll progress and copy-email interactions
@@ -102,7 +105,7 @@ The selected language is stored in the browser's `localStorage` under `portfolio
 
 ### Update appearance
 
-Edit `styles.css` for the main layout, responsive behavior, and Premium Dark Tech visual system. Edit `language.css` for language-toggle styling.
+Edit `styles.css` for the base layout and `aurora.css` for the Aurora theme. Edit `language.css` for language-toggle styling.
 
 ### Update profile image and CV
 
@@ -115,12 +118,7 @@ Edit `styles.css` for the main layout, responsive behavior, and Premium Dark Tec
 
 ## External Dependencies
 
-The page loads these resources from CDNs:
-
-- [Devicon](https://devicon.dev/) for technology icons near the skills section.
-- [Google Fonts — Inter](https://fonts.google.com/specimen/Inter)
-
-An internet connection is required for these external resources to load. The local HTML, CSS, JavaScript, images, and CV remain in this repository.
+The page requests [Inter from Google Fonts](https://fonts.google.com/specimen/Inter) and uses a system font when offline. The local HTML, CSS, JavaScript, images, and CV remain in this repository.
 
 ## Deployment
 
