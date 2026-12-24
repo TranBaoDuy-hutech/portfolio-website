@@ -33,7 +33,7 @@ function setupTheme(reducedMotion) {
 
 function setupPortrait(reducedMotion) {
   const portrait = document.querySelector('#hero .avatar-circle');
-  const orbit = document.querySelector('#hero .skills-orbit');
+
   function label() {
     portrait.disabled = reducedMotion.matches;
     portrait.setAttribute('aria-label', reducedMotion.matches ? 'Tran Bao Duy' :
@@ -42,13 +42,6 @@ function setupPortrait(reducedMotion) {
   label();
   document.addEventListener('portfolio-language', label);
   reducedMotion.addEventListener('change', label);
-  let pulse;
-  portrait.addEventListener('click', () => {
-    if (reducedMotion.matches || pulse?.playState === 'running') return;
-    const timing = { duration: 720, easing: 'cubic-bezier(.2,.7,.25,1)' };
-    pulse = orbit.animate({ scale: ['1', innerWidth < 768 ? '1.045' : '1.085', '1'] }, timing);
-    portrait.animate({ scale: ['1', '.95', '1.025', '1'] }, timing);
-  });
 }
 
 function setupFeedback(reducedMotion, tiltEnabled) {

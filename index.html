@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#f1f7ff">
   <script>
     try {
-      if (localStorage.getItem('portfolio-theme') === 'dark') {
+      if (localStorage.getItem('portfolio-theme') !== 'light') {
         document.documentElement.dataset.theme = 'dark';
         document.querySelector('meta[name="theme-color"]').content = '#09162b';
       }
@@ -1104,6 +1104,7 @@
   <link href="styles.css?v=aurora-1" rel="stylesheet">
   <link href="language.css" rel="stylesheet">
   <link href="aurora.css?v=8" rel="stylesheet">
+  <link href="immersive.css?v=5" rel="stylesheet">
 </head>
 
 <body>
@@ -1233,11 +1234,22 @@
       </div>
 
       <div class="hero-avatar">
+        <!-- Outline traced in the original 720 x 960 portrait coordinates. -->
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+          <defs>
+            <clipPath id="portrait-outline" clipPathUnits="objectBoundingBox">
+              <path transform="scale(.001388889 .001041667)" d="M0 800 Q65 769 150 741 L207 683 Q220 647 249 637 L247 605 Q220 565 209 519 Q199 518 194 495 Q170 473 168 420 Q165 384 187 393 L174 361 Q145 322 150 254 Q165 178 231 159 Q212 131 262 88 Q309 45 389 81 Q418 94 428 88 L437 101 Q487 92 493 128 Q521 133 538 173 Q609 287 552 358 L543 388 Q565 378 562 416 Q561 469 527 502 Q522 523 512 522 Q500 562 476 605 L473 638 Q487 638 504 661 L564 735 Q658 771 720 800 V960 H0Z"/>
+            </clipPath>
+          </defs>
+        </svg>
+        <canvas class="water" aria-hidden="true"></canvas>
+        <canvas class="paths rear" aria-hidden="true"></canvas>
+        <canvas class="paths near" aria-hidden="true"></canvas>
         <button type="button" class="avatar-circle" aria-label="Animate skills around Tran Bao Duy">
-          <img id="avatar" src="images/BDUY.jpg" width="720" height="960"
+          <span class="portrait-cutout"><img id="avatar" src="images/BDUY.jpg" width="720" height="960"
             srcset="images/duy-360.webp 360w, images/duy-720.webp 720w"
-            sizes="(max-width: 575px) 185px, (max-width: 991px) 250px, 320px"
-            fetchpriority="high" alt="Tran Bao Duy" class="avatar-img">
+            sizes="(max-width: 575px) 270px, (max-width: 991px) 340px, 480px"
+            fetchpriority="high" alt="Tran Bao Duy" class="avatar-img"></span>
         </button>
         <ul class="skills-orbit" aria-label="Core technical skills">
           <li class="orbit-skill">Java</li>
@@ -2027,8 +2039,9 @@
 
   <!-- Scripts -->
   <script src="language.js?v=aurora-5"></script>
-  <script src="premium.js?v=aurora-3"></script>
+  <script src="premium.js?v=space-1"></script>
   <script src="aurora.js?v=1"></script>
+  <script src="immersive.js?v=5"></script>
 </body>
 
 </html>

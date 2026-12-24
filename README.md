@@ -8,13 +8,13 @@ The website presents professional experience, technical skills, selected project
 
 - Responsive portfolio for desktop, tablet, and mobile screens.
 - English and Vietnamese language switch.
-- Two animated text orbits surround the original portrait. The Aurora theme is defined in `aurora.css` and the credential gallery in `aurora.js`.
+- Two projected 3D text orbits surround the portrait. Drag horizontally to rotate them or tap the sphere to send ripples across the water. The Aurora theme is defined in `aurora.css` and the credential gallery in `aurora.js`.
 - Technology logos are bundled locally from [Devicon v2.16.0](https://github.com/devicons/devicon/tree/v2.16.0) under the [MIT license](images/tech/LICENSE). The API icon is custom.
 - About, Experience, Skills, Projects, Certificates, and Contact sections.
 - The Projects section displays four featured projects and can expand to show four more.
 - The featured gallery supports swiping, arrow keys and 2× zoom. Captions distinguish screenshots from illustrations.
 - Featured cards use device frames while the gallery displays the original artwork.
-- Light mode is the default. The sun/moon switch saves the selected theme in the browser.
+- Dark mode is the default. The sun/moon switch saves the selected theme in the browser.
 - The skills filter starts on Backend and includes an All option for the full list.
 - Downloadable CV in PDF format.
 - Scroll progress indicator and subtle hover / motion effects.
@@ -40,6 +40,8 @@ The project is a static website. It does not require a backend, database, packag
 portfolio/
 ├── index.html              # Main portfolio page and page content
 ├── styles.css              # Main styles
+├── immersive.css           # Glass sphere and responsive scene
+├── immersive.js            # Orbit projection, drag and water simulation
 ├── aurora.css              # Aurora theme and responsive layout
 ├── aurora.js               # Credential gallery and section labels
 ├── language.css            # Language-switch related styles
@@ -109,7 +111,7 @@ Edit `styles.css` for the base layout and `aurora.css` for the Aurora theme. Edi
 
 ### Update profile image and CV
 
-- Update both square WebP portraits and the 1200 × 630 social preview when changing the profile photo. When changing the public URL, update the canonical and Open Graph URLs in `index.html`.
+- Update the SVG clip path `portrait-outline` in `index.html`, both 3:4 WebP portraits and the 1200 × 630 social preview when changing the profile photo. When changing the public URL, update the canonical and Open Graph URLs in `index.html`.
 - Replace `TRANBAODUY_DEV_CV.pdf` to update the downloadable CV. Keep the filename or update the corresponding link in `index.html`.
 
 ### Additional interactions
