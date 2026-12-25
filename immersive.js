@@ -10,6 +10,10 @@
   if (!surface) return;
   const [pool, back, front] = [...stage.querySelectorAll('canvas')].map(c => c.getContext('2d'));
   if (!pool || !back || !front) return;
+  // Keep the slow halo behind the orbits without repainting its paths on every tick.
+  const halo = back.canvas.cloneNode().getContext('2d');
+  if (!halo) return;
+  back.canvas.before(halo.canvas);
   const veil = document.createElement('canvas');
   veil.className='veil';
   veil.setAttribute('aria-hidden','true');
@@ -44,6 +48,17 @@
   let w, h, light, visible = true, last = 0, frame = 0, time = 0;
   let yaw = 0, pitch = 0, aimX = 0, aimY = 0, phase = 0, speed = 0;
   let drag = null, burst = -10, ripple = -10, origin = .5;
+  let lastWater = -1, lastHalo = -1, density;
+  let drawCost = 0;
+  let drift = [];
+  // Keep CSS keyframes and easing, but advance the background only on scene frames.
+  function syncDrift() {
+    if (!hero.getAnimations || motion.matches) return;
+    drift = hero.getAnimations({subtree:true}).filter(a =>
+      a.effect?.getTiming().iterations === Infinity && a.animationName
+    );
+    for (const animation of drift) animation.pause();
+  }
   stage.classList.add('scene');
   if(opening) {
     phase=-.86;
@@ -51,25 +66,34 @@
     ripple=0;
   }
 
-  function resize() {
-    w = stage.clientWidth;
-    h = stage.clientHeight;
+  function resize(force = false) {
+    const width = stage.clientWidth, height = stage.clientHeight;
+    const theme = document.documentElement.dataset.theme === 'light';
+    const resized = width !== w || height !== h || density !== devicePixelRatio;
+    w = width;
+    h = height;
     if (!w || !h) return;
     metrics = chips.map(chip=>({width:chip.offsetWidth,height:chip.offsetHeight}));
-    light = document.documentElement.dataset.theme === 'light';
     rim=portrait.offsetWidth/(2*w);
-    paintVeil();
-    for (const ctx of [pool,back,front]) {
-      const c = ctx.canvas;
-      const ratio = Math.min(devicePixelRatio, ctx === pool ? 1.25 : 1.75);
-      c.width = Math.round(c.clientWidth * ratio);
-      c.height = Math.round(c.clientHeight * ratio);
-      ctx.setTransform(ratio,0,0,ratio,0,0);
+    if (resized) {
+      density = devicePixelRatio;
+      paintVeil();
+      for (const ctx of [pool,halo,back,front]) {
+        const c = ctx.canvas;
+        const ratio = Math.min(density, ctx === pool ? 1.25 : 1.75);
+        c.width = Math.round(c.clientWidth * ratio);
+        c.height = Math.round(c.clientHeight * ratio);
+        ctx.setTransform(ratio,0,0,ratio,0,0);
+      }
+      reflection.width = pool.canvas.width;
+      reflection.height = pool.canvas.height;
+      surface.setTransform(pool.getTransform());
     }
-    reflection.width = pool.canvas.width;
-    reflection.height = pool.canvas.height;
-    surface.setTransform(pool.getTransform());
-    draw();
+    if (resized || light !== theme || force || motion.matches) {
+      light = theme;
+      syncDrift();
+      draw(true);
+    }
     start();
   }
 
@@ -91,7 +115,7 @@
   }
 
   // A shifting ribbon of light follows the glass rim, behind the portrait.
-  function corona() {
+  function corona(back) {
     const age = Math.min(1,(time-burst)/1.25);
     const pulse = Math.sin(age*Math.PI);
     back.save();
@@ -304,12 +328,21 @@
     front.restore();
   }
 
-  function draw() {
+  function draw(force = false) {
     if(!w) return;
-    water();
+    for (const animation of drift) animation.currentTime = time*1000;
+    const slow = drawCost > 5;
+    if(force || time-ripple < 2 || time-lastWater >= (slow ? .19 : .095)) {
+      water();
+      lastWater = time;
+    }
     back.clearRect(0,0,w,h);
     front.clearRect(0,0,w,h);
-    corona();
+    if(force || time-burst < 1.25 || time-lastHalo >= (slow ? .23 : .12)) {
+      halo.clearRect(0,0,w,h);
+      corona(halo);
+      lastHalo = time;
+    }
     const intro=opening && !motion.matches ? Math.max(0,1-time/1.15)**3 : 0;
     glint(intro);
     veil.style.translate=(-yaw*3)+'% '+(-pitch*2)+'%';
@@ -338,7 +371,9 @@
         p.opacity = Math.min(p.opacity,Math.max(0,(gap+1)/9));
       }
       if(p.opacity>.3) shown.push({x,y:p.y,half});
+      if(p.opacity === 0 && chip.style.opacity === '0') continue;
       chip.style.opacity = p.opacity;
+      if(p.opacity === 0) continue;
       chip.style.transform = 'translate3d('+x+'px,'+p.y+'px,0) translate(-50%,-50%) scale('+scale+') rotate('+((x/w-.5)*10)+'deg)';
     }
     const scale=1-.18*intro-.034*Math.sin(Math.min(1,(time-burst)/.6)*Math.PI);
@@ -348,8 +383,12 @@
   function tick(now) {
     frame=0;
     if(!visible || document.hidden || motion.matches || !w) return;
-    if(now-last>=1000/40) {
-      const dt=Math.min(.055,(now-last)/1000);
+    const active = drag || time-burst < 1.25 || time-ripple < 2 ||
+      Math.abs(aimX-yaw)+Math.abs(aimY-pitch) > .03;
+    // Average over several draws so a single slow frame cannot change the cadence.
+    const interval = active ? 1000/30 : drawCost > 5 ? 125 : 1000/15;
+    if(now-last >= interval - 1) {
+      const dt=Math.min(.13,(now-last)/1000);
       last=now;
       time+=dt;
       yaw+=(aimX-yaw)*dt*5;
@@ -358,7 +397,9 @@
         phase+=dt*(.155+speed+1.35*Math.exp(-3*(time-burst)));
         speed*=Math.exp(-dt*4);
       }
+      const began = performance.now();
       draw();
+      drawCost += (Math.min(30,performance.now()-began)-drawCost)*.12;
     }
     start();
   }
@@ -414,19 +455,26 @@
   portrait.addEventListener('click',e=>{
     if(!e.detail && !motion.matches){ origin=.5; ripple=burst=time; }
   });
-  motion.addEventListener('change',()=>{drag=null; yaw=pitch=aimX=aimY=speed=0; burst=ripple=-10; resize();});
+  motion.addEventListener('change',()=>{
+    drift=[];
+    drag=null;
+    yaw=pitch=aimX=aimY=speed=0;
+    burst=ripple=-10;
+    resize(true);
+  });
   document.addEventListener('visibilitychange',start);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;start();}).observe(stage);
-  new MutationObserver(resize).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  new ResizeObserver(resize).observe(stage);
-  document.fonts.ready.then(resize);
-  resize();
+  new MutationObserver(()=>resize()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  const layout = new ResizeObserver(()=>resize());
+  layout.observe(stage);
+  layout.observe(portrait);
+  document.fonts.ready.then(()=>resize());
 })();
 
 // Draw each chapter's orbital sculpture once, outside the translated heading.
 (() => {
   const chapters = [...document.querySelectorAll('main section:not(#hero)')];
-  const art = chapters.map((section,i) => {
+  const art = chapters.map(section => {
     const canvas = document.createElement('canvas');
     canvas.className = 'chapter-art';
     canvas.setAttribute('aria-hidden','true');
@@ -442,60 +490,73 @@
     layout.observe(heading);
     return canvas;
   });
-  function renderChapters(){
-    const light=document.documentElement.dataset.theme==='light';
-    art.forEach((canvas,i)=>{
-      const ctx=canvas.getContext('2d');
-      if(!ctx) return;
-      canvas.width=1200;
-      canvas.height=480;
-      ctx.translate(600,240);
-      const ink=ctx.createLinearGradient(-520,-80,500,90);
-      const palette=light?['#035aff','#009acb','#6028ed','#aa31db']:['#399aff','#50fffd','#897aff','#fa96ff'];
-      if(i%2) palette.reverse();
-      palette.forEach((c,k)=>ink.addColorStop(k/3,c));
-      ctx.strokeStyle=ink;
-      const glow=ctx.createRadialGradient(0,0,0,0,0,480);
-      glow.addColorStop(0,palette[2]+'50');
-      glow.addColorStop(.55,palette[1]+'26');
-      glow.addColorStop(1,palette[1]+'00');
-      ctx.fillStyle=glow;
-      ctx.fillRect(-600,-240,1200,480);
-      for(let n=0;n<=48;n++){
-        const f=n/48;
-        ctx.beginPath();
-        if(i===5){
-          ctx.ellipse(0,0,400+f*150,65+f*60,-.21+f*.14,0,Math.PI*2);
-        } else {
-          for(let x=-600;x<=600;x+=4){
-            const a=x/148+i*1.4;
-            const y=90*Math.sin(a+f*1.7)+55*Math.cos(a*1.54-f*2)+90*(f-.5);
-            ctx.lineTo(x,y);
-          }
-        }
-        ctx.globalAlpha=n%12===0 ? .85 : .24;
-        ctx.lineWidth=n%12===0?2.6:1.4;
-        ctx.stroke();
-      }
-      ctx.globalAlpha=1;
-      for(let j=1;j<=34;j++){
-        const x=500*Math.sin(j*12.4+i),y=175*Math.cos(j*3.74);
-        const r=j%6?2:5;
-        ctx.fillStyle=light?palette[j%4]:'#fff';
-        ctx.beginPath();
-        ctx.arc(x,y,r,0,Math.PI*2);
-        ctx.fill();
-        if(r===5){
-          ctx.fillRect(x-17,y-1,34,2);
-          ctx.fillRect(x-1,y-17,2,34);
+  function renderChapter(canvas, i){
+    const theme = document.documentElement.dataset.theme;
+    if (canvas.dataset.painted === theme) return;
+    canvas.dataset.painted = theme;
+    const light = theme === 'light';
+    const ctx=canvas.getContext('2d');
+    if(!ctx) return;
+    canvas.width=1200;
+    canvas.height=480;
+    ctx.translate(600,240);
+    const ink=ctx.createLinearGradient(-520,-80,500,90);
+    const palette=light?['#035aff','#009acb','#6028ed','#aa31db']:['#399aff','#50fffd','#897aff','#fa96ff'];
+    if(i%2) palette.reverse();
+    palette.forEach((c,k)=>ink.addColorStop(k/3,c));
+    ctx.strokeStyle=ink;
+    const glow=ctx.createRadialGradient(0,0,0,0,0,480);
+    glow.addColorStop(0,palette[2]+'50');
+    glow.addColorStop(.55,palette[1]+'26');
+    glow.addColorStop(1,palette[1]+'00');
+    ctx.fillStyle=glow;
+    ctx.fillRect(-600,-240,1200,480);
+    for(let n=0;n<=48;n++){
+      const f=n/48;
+      ctx.beginPath();
+      if(i===5){
+        ctx.ellipse(0,0,400+f*150,65+f*60,-.21+f*.14,0,Math.PI*2);
+      } else {
+        for(let x=-600;x<=600;x+=4){
+          const a=x/148+i*1.4;
+          const y=90*Math.sin(a+f*1.7)+55*Math.cos(a*1.54-f*2)+90*(f-.5);
+          ctx.lineTo(x,y);
         }
       }
-    });
+      ctx.globalAlpha=n%12===0 ? .85 : .24;
+      ctx.lineWidth=n%12===0?2.6:1.4;
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    for(let j=1;j<=34;j++){
+      const x=500*Math.sin(j*12.4+i),y=175*Math.cos(j*3.74);
+      const r=j%6?2:5;
+      ctx.fillStyle=light?palette[j%4]:'#fff';
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fill();
+      if(r===5){
+        ctx.fillRect(x-17,y-1,34,2);
+        ctx.fillRect(x-1,y-17,2,34);
+      }
+    }
   }
-  renderChapters();
-  new MutationObserver(renderChapters).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  const nearby = new Set();
+  const preload = new IntersectionObserver(entries=>{
+    for(const {target, isIntersecting} of entries) {
+      if(isIntersecting) {
+        nearby.add(target);
+        renderChapter(target,art.indexOf(target));
+      } else nearby.delete(target);
+    }
+  },{rootMargin:'300px 0px'});
+  art.forEach(canvas=>preload.observe(canvas));
+  new MutationObserver(()=>{
+    nearby.forEach(canvas=>renderChapter(canvas,art.indexOf(canvas)));
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   const watch=new IntersectionObserver(entries=>{
-    for(const entry of entries) entry.target.classList.toggle('in-frame',entry.isIntersecting);
-  });
+    for(const entry of entries) entry.target.classList.toggle('in-frame',entry.isIntersecting && entry.intersectionRatio >= .15);
+  },{threshold:.15});
   art.forEach(canvas=>watch.observe(canvas));
+  watch.observe(document.querySelector("footer"));
 })();

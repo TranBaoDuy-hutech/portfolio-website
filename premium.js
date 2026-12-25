@@ -1125,6 +1125,33 @@ document.addEventListener('DOMContentLoaded', () => {
   document.documentElement.addEventListener('pointerleave', () => light.classList.remove('is-visible'));
   const navList = navbar.querySelector('.navbar-nav');
   const desktop = window.matchMedia('(min-width: 992px)');
+  // Reuse the space left by the collapsing header, keeping the heading on screen.
+  const projectSection = document.getElementById('projects');
+  const dock = document.querySelector('.mobile-dock');
+  let resetMargin;
+  document.querySelectorAll('a[href="#projects"]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (desktop.matches) return;
+      clearTimeout(resetMargin);
+      projectSection.style.removeProperty('scroll-margin-top');
+      const top = projectSection.getBoundingClientRect().top;
+      const actions = [...projectSection.querySelectorAll('.project-actions')].find(row => row.offsetHeight);
+      if (!actions) return;
+      const space = dock.getBoundingClientRect().top - 12;
+      const row = actions.getBoundingClientRect();
+      const overflow = row.bottom - top + anchorOffset - space;
+      if (overflow <= 0) return;
+      const headerHides = !reducedMotion.matches && top > anchorOffset + 84;
+      const padding = parseFloat(getComputedStyle(projectSection).paddingTop);
+      const available = Math.max(0, padding - 12) + (headerHides ? anchorOffset : 0);
+      // On short screens keep the title visible and the whole row below the fold.
+      const shift = overflow <= available ? -Math.ceil(overflow) :
+        Math.max(0, Math.ceil(innerHeight - (row.top - top + anchorOffset)));
+      projectSection.style.scrollMarginTop = shift + 'px';
+      // Let the browser handle the anchor, focus and history using the temporary margin.
+      resetMargin = setTimeout(() => projectSection.style.removeProperty('scroll-margin-top'), 1200);
+    });
+  });
   function moveHighlight() {
     const link = currentSection?.link;
     navList.classList.toggle('has-current', Boolean(link));
