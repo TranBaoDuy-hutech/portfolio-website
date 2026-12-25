@@ -380,11 +380,13 @@ function setupRibbon(hero, reducedMotion) {
       });
     });
   }
-  hero.addEventListener('pointermove', event => {
-    if (reducedMotion.matches || event.pointerType === 'touch') return;
+  function steerRibbon(event) {
+    if (reducedMotion.matches || event.pointerType === 'touch' || event.buttons) return;
     const box = hero.getBoundingClientRect();
     steer((event.clientX - box.left) / box.width - .5, (event.clientY - box.top) / box.height - .5);
-  });
+  }
+  hero.addEventListener('pointermove', steerRibbon);
+  hero.addEventListener('pointerup', steerRibbon);
   hero.addEventListener('pointerleave', () => steer(0, 0));
   reducedMotion.addEventListener('change', () => steer(0, 0));
 
@@ -496,12 +498,14 @@ function setupConstellation(hero, reducedMotion) {
     clearTimeout(touchTimer);
     touchTimer = setTimeout(clearPointer, 550);
   }, { passive: true });
-  hero.addEventListener('pointermove', event => {
-    if (reducedMotion.matches || event.pointerType === 'touch') return;
+  function movePointer(event) {
+    if (reducedMotion.matches || event.pointerType === 'touch' || event.buttons) return;
     const bounds = canvas.getBoundingClientRect();
     pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
     if (!frame) frame = requestAnimationFrame(draw);
-  });
+  }
+  hero.addEventListener('pointermove', movePointer);
+  hero.addEventListener('pointerup', movePointer);
   hero.addEventListener('pointerleave', event => {
     if (event.pointerType !== 'touch') clearPointer();
   });
@@ -897,7 +901,8 @@ function setupProjectDetails(reducedMotion, projects) {
 }
 
 function setupPointerEffects(enabled) {
-  const targets = document.querySelectorAll('.hero-avatar, .hero-buttons a, .contact-action');
+  // The portrait scene handles its own tilt. Avoid invalidating its entire subtree.
+  const targets = document.querySelectorAll('.hero-avatar:not(.scene), .hero-buttons a, .contact-action');
   for (const target of targets) {
     target.addEventListener('pointermove', event => {
       if (!enabled.matches || event.pointerType === 'touch') return;

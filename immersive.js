@@ -48,8 +48,13 @@
   let w, h, light, visible = true, last = 0, frame = 0, time = 0;
   let yaw = 0, pitch = 0, aimX = 0, aimY = 0, phase = 0, speed = 0;
   let drag = null, burst = -10, ripple = -10, origin = .5;
-  let lastWater = -1, lastHalo = -1, density;
-  let drawCost = 0;
+  let density, nextFrame = 0, nextWater = 0, nextHalo = 0, nextDrift = 0;
+  let drawCost = 0, constrained = false, scrollTimer = 0;
+  // Advance a deadline instead of rounding every interval up to a display frame.
+  // After a stall skip missed frames rather than drawing a burst to catch up.
+  function advance(due, now, interval) {
+    return due > now + 1 || now - due >= interval ? now + interval : due + interval;
+  }
   let drift = [];
   // Keep CSS keyframes and easing, but advance the background only on scene frames.
   function syncDrift() {
@@ -114,6 +119,26 @@
     };
   }
 
+  // The angular samples never change. Calculate only the phase offsets per ring.
+  function circle(steps, frequencies) {
+    return Array.from({length:steps+1}, (_,j) => {
+      const a = j*tau/steps;
+      const point = {x:Math.cos(a), y:Math.sin(a)};
+      for (const k of frequencies) {
+        point['s'+k] = Math.sin(k*a);
+        point['c'+k] = Math.cos(k*a);
+      }
+      return point;
+    });
+  }
+  const rimPoints = circle(160,[3,5,9]);
+  const waterPoints = circle(120,[9,18]);
+  const caustics = Array.from({length:170}, (_,j) => {
+    const x = 380*Math.sin(j*7.31), y = 62*Math.cos(j*13.5);
+    const distance = Math.hypot(x,y*5);
+    return {x,y,width:8+18*Math.cos(j),phase:distance*.053,alpha:.75*Math.max(0,1-distance/450)};
+  });
+
   // A shifting ribbon of light follows the glass rim, behind the portrait.
   function corona(back) {
     const age = Math.min(1,(time-burst)/1.25);
@@ -130,13 +155,16 @@
     const t=time*.55+yaw*.45;
     for(let n=0;n<18;n++) {
       const f=n/17;
+      const a=t+f*2, b=f-t*1.6, c=t+f*3;
+      const sa=.021*Math.sin(a), ca=.021*Math.cos(a);
+      const sb=.013*Math.sin(b), cb=.013*Math.cos(b);
+      const sc=.009*Math.sin(c), cc=.009*Math.cos(c);
+      const base=rim+.009+.021*f+pulse*.035;
       back.beginPath();
-      for(let j=0;j<=160;j++) {
-        const a=j*tau/160;
-        const r=rim+.009+.021*f+.021*Math.sin(3*a+t+f*2)
-          +.013*Math.cos(5*a-t*1.6+f)+.009*Math.sin(9*a+t+f*3)
-          +pulse*.035;
-        back.lineTo(r*Math.cos(a),r*Math.sin(a));
+      for(let j=0;j<rimPoints.length;j+=constrained ? 2 : 1) {
+        const p=rimPoints[j];
+        const r=base+p.s3*ca+p.c3*sa+p.c5*cb-p.s5*sb+p.s9*cc+p.c9*sc;
+        back.lineTo(r*p.x,r*p.y);
       }
       back.globalAlpha=(n===0 || n===17 ? .44 : .105)*(light ? .72 : 1);
       back.lineWidth=.0016;
@@ -241,15 +269,17 @@
     ['transparent','#109bff','#43faff','#5956ff','#fcffff','#879aff','#cd74ff','#58d3ff','transparent']
       .forEach((c,i)=>ink.addColorStop(i/8,c));
     surface.strokeStyle = ink;
+    const ct=2*Math.cos(time), st=2*Math.sin(time);
     for(let i=0;i<23;i++) {
       const f = ((i + time*.68)%23)/23, r = 22 + f*f*450;
       surface.globalAlpha = (.045 + .92*Math.pow(Math.sin(i*48),6))*Math.sin(f*Math.PI);
       surface.lineWidth = 1.15 + f*3.4;
       surface.beginPath();
-      for(let j=0;j<=120;j++) {
-        const a = j*tau/120;
-        const v = r + 3*Math.sin(9*a+time+i*.2) + 2*Math.cos(a*18-time);
-        surface.lineTo(Math.cos(a)*v,Math.sin(a)*v*.135 + .00009*v*v);
+      const s=3*Math.sin(time+i*.2), c=3*Math.cos(time+i*.2);
+      for(let j=0;j<waterPoints.length;j+=constrained ? 2 : 1) {
+        const p=waterPoints[j];
+        const v=r+p.s9*c+p.c9*s+p.c18*ct+p.s18*st;
+        surface.lineTo(p.x*v,p.y*v*.135 + .00009*v*v);
       }
       surface.stroke();
     }
@@ -261,14 +291,12 @@
       surface.fillRect(x-32,y,64+30*Math.sin(7*j+time),1.3);
     }
     // Bright broken caustics on the cyan and violet sides of the surface.
-    for(let j=0;j<170;j++){
-      const x = 380*Math.sin(j*7.31);
-      const y = 62*Math.cos(j*13.5);
-      const point = Math.hypot(x, y*5);
-      const flicker = Math.sin(point*.053 - time*1.5);
-      surface.globalAlpha = Math.pow(Math.abs(flicker),12)*.75*Math.max(0,1-point/450);
+    for(let j=0;j<caustics.length;j++){
+      const {x,y,width,phase,alpha}=caustics[j];
+      const flicker = Math.sin(phase - time*1.5);
+      surface.globalAlpha = Math.pow(Math.abs(flicker),12)*alpha;
       surface.fillStyle = x < -80 ? '#55eaff' : x > 100 ? '#de97ff' : '#fff';
-      surface.fillRect(x,y+Math.sin(time+j)*3, 8+18*Math.cos(j),1.9);
+      surface.fillRect(x,y+Math.sin(time+j)*3, width,1.9);
     }
     surface.restore();
 
@@ -277,7 +305,7 @@
     pool.save();
     pool.resetTransform();
     pool.clearRect(0,0,rw,rh);
-    const step = Math.max(1,Math.round(rh/160));
+    const step = Math.max(1,Math.round(rh/(constrained ? 96 : 160)));
     for (let y=0; y<rh; y+=step) {
       const f=y/rh;
       const bend = Math.sin(f*135+time*1.5) + .6*Math.cos(f*297-time*2.4);
@@ -330,18 +358,25 @@
 
   function draw(force = false) {
     if(!w) return;
-    for (const animation of drift) animation.currentTime = time*1000;
-    const slow = drawCost > 5;
-    if(force || time-ripple < 2 || time-lastWater >= (slow ? .19 : .095)) {
+    const now = time*1000;
+    const lightBackground = constrained || drag?.delayed;
+    // Stagger expensive background passes so a pointer update can land between them.
+    const waterDue = force || now >= nextWater-1;
+    if(waterDue) {
       water();
-      lastWater = time;
+      nextWater = advance(nextWater,now,1000/(lightBackground ? 15 : 30));
+    }
+    if (force || now >= nextDrift-1) {
+      for (const animation of drift) animation.currentTime = now;
+      nextDrift = advance(nextDrift,now,1000/(lightBackground ? 15 : 30));
     }
     back.clearRect(0,0,w,h);
     front.clearRect(0,0,w,h);
-    if(force || time-burst < 1.25 || time-lastHalo >= (slow ? .23 : .12)) {
+    const deferHalo = waterDue && (constrained || drag) && now-nextHalo < 35;
+    if(force || time-burst < 1.25 || (now >= nextHalo-1 && !deferHalo)) {
       halo.clearRect(0,0,w,h);
       corona(halo);
-      lastHalo = time;
+      nextHalo = advance(nextHalo,now,1000/(lightBackground ? 10 : 15));
     }
     const intro=opening && !motion.matches ? Math.max(0,1-time/1.15)**3 : 0;
     glint(intro);
@@ -378,37 +413,63 @@
     }
     const scale=1-.18*intro-.034*Math.sin(Math.min(1,(time-burst)/.6)*Math.PI);
     portrait.style.transform = 'perspective('+w*2+'px) rotateY('+yaw*9+'deg) rotateX('+(-pitch*7)+'deg) scale('+scale+')';
+    return waterDue;
   }
 
   function tick(now) {
     frame=0;
     if(!visible || document.hidden || motion.matches || !w) return;
-    const active = drag || time-burst < 1.25 || time-ripple < 2 ||
+    const active = drag || Math.abs(speed) > .15 || time-burst < 1.25 ||
       Math.abs(aimX-yaw)+Math.abs(aimY-pitch) > .03;
-    // Average over several draws so a single slow frame cannot change the cadence.
-    const interval = active ? 1000/30 : drawCost > 5 ? 125 : 1000/15;
-    if(now-last >= interval - 1) {
-      const dt=Math.min(.13,(now-last)/1000);
+    const fps = active && !constrained ? 60 : drawCost > 10 ? 20 : 30;
+    const interval = 1000/fps;
+    if(now >= nextFrame-1 || now-last >= interval-1) {
+      nextFrame = advance(nextFrame,now,interval);
+      // GPU stalls don't show up in drawCost. After repeated late frames, keep
+      // background work lighter for the rest of this gesture without capping input.
+      if (drag && last && !drag.delayed) {
+        drag.lateFrames = now-last > 26 ? drag.lateFrames+1 : Math.max(0,drag.lateFrames-1);
+        drag.delayed = drag.lateFrames >= 3;
+      }
+      const dt=last ? Math.min(.08,(now-last)/1000) : 1/60;
       last=now;
       time+=dt;
-      yaw+=(aimX-yaw)*dt*5;
-      pitch+=(aimY-pitch)*dt*5;
+      const follow = 1-Math.exp(-dt*6);
+      yaw+=(aimX-yaw)*follow;
+      pitch+=(aimY-pitch)*follow;
       if(!drag) {
-        phase+=dt*(.155+speed+1.35*Math.exp(-3*(time-burst)));
-        speed*=Math.exp(-dt*4);
+        const decay = Math.exp(-dt*4);
+        phase+=dt*(.155+1.35*Math.exp(-3*(time-burst))) + speed*(1-decay)/4;
+        speed*=decay;
       }
       const began = performance.now();
-      draw();
-      drawCost += (Math.min(30,performance.now()-began)-drawCost)*.12;
+      // Compare frames doing similar work. Skipping water must not itself trigger
+      // a return to full detail on the very next frame.
+      const paintedWater = draw();
+      if (paintedWater) {
+        drawCost += (Math.min(24,performance.now()-began)-drawCost)*.12;
+        if (drawCost > 3.5) constrained = true;
+        else if (drawCost < 1.8) constrained = false;
+      }
     }
     start();
   }
   function start(){
-    if(visible && !document.hidden && !motion.matches && !frame) frame=requestAnimationFrame(tick);
+    if(visible && !document.hidden && !motion.matches && !scrollTimer && !frame) frame=requestAnimationFrame(tick);
   }
+  function pause() {
+    cancelAnimationFrame(frame);
+    frame=last=nextFrame=0;
+  }
+  window.addEventListener('scroll',()=>{
+    if(!visible || motion.matches || drag) return;
+    if(!scrollTimer) pause();
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>{scrollTimer=0;start();},90);
+  },{passive:true});
   hero.addEventListener('pointermove', e=>{
     if(motion.matches || e.pointerType==='touch') return;
-    const b=hero.getBoundingClientRect();
+    const b=drag?.heroBounds || hero.getBoundingClientRect();
     aimX=2*(e.clientX-b.left)/b.width-1;
     aimY=2*(e.clientY-b.top)/b.height-1;
   });
@@ -416,7 +477,8 @@
   stage.addEventListener('dragstart', e=>e.preventDefault());
   stage.addEventListener('pointerdown',e=>{
     if(!e.isPrimary || e.button!==0 || motion.matches) return;
-    drag={id:e.pointerId,x:e.clientX,moved:false,bounds:stage.getBoundingClientRect()};
+    drag={id:e.pointerId,x:e.clientX,stamp:e.timeStamp,moved:false,lateFrames:0,delayed:false,
+      bounds:stage.getBoundingClientRect(),heroBounds:hero.getBoundingClientRect()};
     followTouch(e);
     e.target.setPointerCapture(e.pointerId);
   });
@@ -437,12 +499,16 @@
     const dx=e.clientX-drag.x;
     if(!drag.moved && Math.abs(dx)<4) return;
     drag.moved=true;
-    phase+=dx*4/w;
-    speed=Math.max(-2,Math.min(2,dx*.08));
+    const angle=dx*4/w;
+    phase+=angle;
+    const elapsed=Math.max(1,e.timeStamp-drag.stamp);
+    speed=Math.max(-2,Math.min(2,angle*1000/elapsed));
+    drag.stamp=e.timeStamp;
     drag.x=e.clientX;
   });
   stage.addEventListener('pointerup',e=>{
     if(!drag || drag.id!==e.pointerId) return;
+    if(drag.moved && e.timeStamp-drag.stamp>80) speed=0;
     if(!drag.moved) {
       origin=.5+(e.clientX-stage.getBoundingClientRect().left-w/2)/(w*1.62);
       ripple=time;
@@ -456,14 +522,18 @@
     if(!e.detail && !motion.matches){ origin=.5; ripple=burst=time; }
   });
   motion.addEventListener('change',()=>{
+    pause();
     drift=[];
     drag=null;
     yaw=pitch=aimX=aimY=speed=0;
     burst=ripple=-10;
     resize(true);
   });
-  document.addEventListener('visibilitychange',start);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;start();}).observe(stage);
+  document.addEventListener('visibilitychange',()=>document.hidden ? pause() : start());
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    if(visible) start(); else pause();
+  }).observe(stage);
   new MutationObserver(()=>resize()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   const layout = new ResizeObserver(()=>resize());
   layout.observe(stage);
@@ -492,13 +562,16 @@
   });
   function renderChapter(canvas, i){
     const theme = document.documentElement.dataset.theme;
-    if (canvas.dataset.painted === theme) return;
+    // Keep the same aspect ratio, without rasterizing 1200px for a small phone.
+    const width = Math.min(1200, Math.ceil(canvas.clientWidth*devicePixelRatio/100)*100);
+    if (!width || (canvas.dataset.painted === theme && canvas.width === width)) return;
     canvas.dataset.painted = theme;
     const light = theme === 'light';
     const ctx=canvas.getContext('2d');
     if(!ctx) return;
-    canvas.width=1200;
-    canvas.height=480;
+    canvas.width=width;
+    canvas.height=width*.4;
+    ctx.scale(width/1200,width/1200);
     ctx.translate(600,240);
     const ink=ctx.createLinearGradient(-520,-80,500,90);
     const palette=light?['#035aff','#009acb','#6028ed','#aa31db']:['#399aff','#50fffd','#897aff','#fa96ff'];
@@ -517,7 +590,8 @@
       if(i===5){
         ctx.ellipse(0,0,400+f*150,65+f*60,-.21+f*.14,0,Math.PI*2);
       } else {
-        for(let x=-600;x<=600;x+=4){
+        const step = width <= 600 ? 8 : 4;
+        for(let x=-600;x<=600;x+=step){
           const a=x/148+i*1.4;
           const y=90*Math.sin(a+f*1.7)+55*Math.cos(a*1.54-f*2)+90*(f-.5);
           ctx.lineTo(x,y);
@@ -542,12 +616,19 @@
     }
   }
   const nearby = new Set();
+  const sizes = new ResizeObserver(entries=>{
+    for (const {target} of entries) renderChapter(target,art.indexOf(target));
+  });
   const preload = new IntersectionObserver(entries=>{
     for(const {target, isIntersecting} of entries) {
       if(isIntersecting) {
         nearby.add(target);
+        sizes.observe(target);
         renderChapter(target,art.indexOf(target));
-      } else nearby.delete(target);
+      } else {
+        nearby.delete(target);
+        sizes.unobserve(target);
+      }
     }
   },{rootMargin:'300px 0px'});
   art.forEach(canvas=>preload.observe(canvas));
