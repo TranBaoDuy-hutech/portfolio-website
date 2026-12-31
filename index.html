@@ -31,7 +31,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://tranbaoduy-hutech.github.io/portfolio-website/images/social-preview.jpg">
   <meta name="twitter:image:alt" content="Tran Bao Duy, Full-Stack Developer specializing in web, mobile and REST APIs">
-  <link rel="preload" href="styles.css?v=aurora-1" as="style">
+  <link rel="preload" href="styles.css?v=cinematic-1" as="style">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet"
@@ -39,7 +39,6 @@
   <style>
     /* Base layout for the portfolio, independent of third-party style downloads. */
     *, *::before, *::after { box-sizing: border-box; }
-    body { line-height: 1.5; }
     h1, h2, h3, h4 { line-height: 1.2; font-weight: 600; margin-bottom: .5rem; }
     h3 { font-size: 1.4rem; }
     p, ul { margin-bottom: 1rem; }
@@ -83,7 +82,6 @@
       .col-lg-4 { width: 33.33333%; }
       .col-lg-6 { width: 50%; }
       .col-lg-9 { width: 75%; }
-      .col-lg-10 { width: 83.33333%; }
     }
     .fixed-top { position: fixed; inset: 0 0 auto; z-index: 1030; }
     .navbar, .navbar .container, .navbar-nav { display: flex; align-items: center; }
@@ -93,7 +91,7 @@
     .navbar-brand { margin-right: 1rem; padding-block: .3125rem; }
     .navbar-collapse { display: flex; flex-grow: 1; }
     @media (max-width: 991.98px) { .navbar-collapse { display: none; } }
-    .card { position: relative; display: flex; flex-direction: column; min-width: 0; }
+    .card { display: flex; flex-direction: column; min-width: 0; }
     .btn { display: inline-block; text-decoration: none; text-align: center; }
     .justify-content-center { justify-content: center; }
     .justify-content-end { justify-content: flex-end; }
@@ -106,16 +104,6 @@
     .mb-3 { margin-bottom: 1rem; }
     .mb-4 { margin-bottom: 1.5rem; }
     .mb-5 { margin-bottom: 3rem; }
-    :root {
-      --primary-bg: #0a0e27;
-      --secondary-bg: #1a1f3a;
-      --accent-color: #00d4ff;
-      --accent-purple: #8a2be2;
-      --text-primary: #ffffff;
-      --text-secondary: rgba(255, 255, 255, 0.7);
-      --card-bg: rgba(255, 255, 255, 0.05);
-      --card-border: rgba(255, 255, 255, 0.1);
-    }
 
     * {
       margin: 0;
@@ -125,27 +113,11 @@
 
     body {
       font-family: 'Inter', sans-serif;
-      background: var(--primary-bg);
-      color: var(--text-primary);
       overflow-x: hidden;
       position: relative;
     }
 
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(138, 43, 226, 0.08) 0%, transparent 50%),
-        linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
-      z-index: -1;
-    }
-
-    /* Animated particles background */
+    /* Background texture */
     body::after {
       content: '';
       position: fixed;
@@ -153,36 +125,8 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background-image:
-        radial-gradient(2px 2px at 20% 30%, rgba(0, 212, 255, 0.3), transparent),
-        radial-gradient(2px 2px at 60% 70%, rgba(138, 43, 226, 0.3), transparent),
-        radial-gradient(1px 1px at 50% 50%, rgba(255, 255, 255, 0.2), transparent),
-        radial-gradient(1px 1px at 80% 10%, rgba(0, 212, 255, 0.2), transparent),
-        radial-gradient(1px 1px at 90% 60%, rgba(138, 43, 226, 0.2), transparent);
-      background-size: 200% 200%, 150% 150%, 300% 300%, 250% 250%, 280% 280%;
       background-position: 0% 0%, 100% 100%, 50% 50%, 20% 80%, 80% 20%;
       z-index: -1;
-      pointer-events: none;
-    }
-
-    @keyframes particles {
-
-      0%,
-      100% {
-        background-position: 0% 0%, 100% 100%, 50% 50%, 20% 80%, 80% 20%;
-      }
-
-      25% {
-        background-position: 100% 0%, 0% 100%, 30% 70%, 80% 20%, 20% 80%;
-      }
-
-      50% {
-        background-position: 100% 100%, 0% 0%, 70% 30%, 60% 40%, 40% 60%;
-      }
-
-      75% {
-        background-position: 0% 100%, 100% 0%, 40% 60%, 30% 70%, 70% 30%;
-      }
     }
 
     /* Navbar */
@@ -210,63 +154,13 @@
       opacity: 1;
     }
 
-    nav.scrolled {
-      background: rgba(10, 14, 39, 0.95);
-      box-shadow: 0 4px 20px rgba(0, 212, 255, 0.1);
-    }
-
     .navbar-brand {
-      font-weight: 800;
-      font-size: 1.5rem;
-      color: var(--accent-color) !important;
       position: relative;
       display: inline-block;
     }
 
-    .navbar-brand::after {
-      content: '';
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      top: 0;
-      left: 0;
-      background: linear-gradient(135deg, var(--accent-color), var(--accent-purple));
-      opacity: 0;
-      filter: blur(10px);
-      transition: opacity 0.3s ease;
-      z-index: -1;
-    }
-
-    .navbar-brand:hover::after {
-      opacity: 0.5;
-      animation: pulse 1.5s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        transform: scale(1);
-        opacity: 0.5;
-      }
-
-      50% {
-        transform: scale(1.1);
-        opacity: 0.8;
-      }
-    }
-
     .nav-link {
-      color: var(--text-secondary) !important;
-      font-weight: 500;
-      margin: 0 0.5rem;
-      transition: all 0.3s ease;
       position: relative;
-    }
-
-    .nav-link:hover,
-    .nav-link.active {
-      color: var(--accent-color) !important;
     }
 
     .nav-link::after {
@@ -291,65 +185,21 @@
       min-height: 100vh;
       display: flex;
       align-items: center;
-      padding: 120px 20px 80px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    #hero::before {
-      content: '';
-      position: absolute;
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(0, 212, 255, 0.15) 0%, transparent 70%);
-      top: 5%;
-      left: -15%;
-      border-radius: 50%;
-    }
-
-    #hero::after {
-      content: '';
-      position: absolute;
-      width: 500px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
-      bottom: 5%;
-      right: -15%;
-      border-radius: 50%;
-    }
-
-    @keyframes float {
-
-      0%,
-      100% {
-        transform: translateY(0) rotate(0deg);
-      }
-
-      50% {
-        transform: translateY(-30px) rotate(5deg);
-      }
     }
 
     .hero-container {
-      max-width: 1200px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
       align-items: center;
       position: relative;
       z-index: 1;
     }
 
     .hero-content h1 {
-      font-size: 4rem;
       font-weight: 800;
       margin-bottom: 1rem;
-      background: linear-gradient(135deg, #00d4ff 0%, #8a2be2 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      background-clip: text;
-      line-height: 1.2;
       position: relative;
     }
 
@@ -365,43 +215,19 @@
       }
     }
 
-
     .role {
-      font-size: 1.8rem;
-      color: var(--accent-color);
       font-weight: 700;
-      margin-bottom: 30px;
       display: inline-block;
-      min-height: 2.5rem;
-    }
-
-
-    .description {
-      font-size: 1.1rem;
-      line-height: 1.8;
-      color: var(--text-secondary);
-      margin-bottom: 2rem;
-      animation: fadeInUp 1s ease-out 0.6s both;
     }
 
     .hero-buttons {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
       animation: fadeInUp 1s ease-out 0.8s both;
     }
 
     .btn-contact,
     .btn-download {
-      padding: 14px 35px;
-      border-radius: 50px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      display: inline-block;
       position: relative;
       overflow: hidden;
-      font-size: 1rem;
     }
 
     .btn-contact::before,
@@ -424,60 +250,13 @@
       height: 300px;
     }
 
-    .btn-contact {
-      background: linear-gradient(135deg, var(--accent-color), #0099cc);
-      color: var(--primary-bg);
-      box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
-    }
-
-    .btn-contact:hover {
-      background: transparent;
-      color: var(--accent-color);
-      box-shadow: inset 0 0 0 2px var(--accent-color);
-      transform: translateY(-3px);
-    }
-
-    .btn-download {
-      background: transparent;
-      color: var(--text-primary);
-      box-shadow: inset 0 0 0 2px var(--text-secondary);
-    }
-
-    .btn-download:hover {
-      color: var(--accent-color);
-      box-shadow: inset 0 0 0 2px var(--accent-color);
-      transform: translateY(-3px);
-    }
-
     /* Hero Avatar */
-    .hero-avatar {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      padding: 50px 0;
-    }
 
     .avatar-circle {
       position: relative;
-      width: 400px;
-      height: 400px;
       border-radius: 50%;
-      background: linear-gradient(135deg, rgba(0, 212, 255, 0.3), rgba(138, 43, 226, 0.3));
-      padding: 8px;
-      box-shadow: 0 0 60px rgba(0, 212, 255, 0.3), 0 0 100px rgba(138, 43, 226, 0.2);
-      animation: rotateAll 35s linear infinite;
-      /* Quay chậm để dễ nhìn */
+
       will-change: transform;
-    }
-
-    @keyframes rotateAll {
-      from {
-        transform: rotate(0deg);
-      }
-
-      to {
-        transform: rotate(360deg);
-      }
     }
 
     .avatar-img {
@@ -485,130 +264,11 @@
       height: 100%;
       border-radius: 50%;
       object-fit: cover;
-      border: 5px solid var(--primary-bg);
       display: block;
       z-index: 1;
-      /* Đảm bảo nằm dưới skills */
-    }
-
-    /* Bỏ quay avatar-circle nếu muốn yên tĩnh hơn (tùy bạn) */
-    /* Nếu muốn giữ quay avatar, giữ nguyên animation rotateAll, nhưng skill sẽ quay riêng */
-
-    /* Skills container - quay độc lập */
-    /* Không quay container nữa để tránh lỗi gom lại */
-    .skills {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      pointer-events: none;
-      z-index: 20;
-      transform-style: preserve-3d;
-      backface-visibility: hidden;
-      will-change: transform;
-    }
-
-    /* Mỗi skill tự quay orbit độc lập */
-    .skill {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      padding: 12px 24px;
-      background: linear-gradient(135deg, #00d4ff, #00b4d8);
-      color: white;
-      border-radius: 30px;
-      font-size: 1rem;
-      font-weight: 700;
-      box-shadow: 0 6px 30px rgba(0, 212, 255, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.3);
-      backdrop-filter: blur(10px);
-      white-space: nowrap;
-      pointer-events: auto;
-      /* Animation chung cho tất cả */
-      animation: orbit 20s linear infinite, popIn 1s ease-out forwards;
-    }
-
-    /* Mỗi skill có delay khác nhau để phân tán vị trí ban đầu */
-    .skill:nth-child(1) {
-      animation-delay: 0s, 0.2s;
-    }
-
-    /* 0° */
-    .skill:nth-child(2) {
-      animation-delay: -2.5s, 0.4s;
-    }
-
-    /* 45° */
-    .skill:nth-child(3) {
-      animation-delay: -5s, 0.6s;
-    }
-
-    /* 90° */
-    .skill:nth-child(4) {
-      animation-delay: -7.5s, 0.8s;
-    }
-
-    /* 135° */
-    .skill:nth-child(5) {
-      animation-delay: -10s, 1.0s;
-    }
-
-    /* 180° */
-    .skill:nth-child(6) {
-      animation-delay: -12.5s, 1.2s;
-    }
-
-    /* 225° */
-    .skill:nth-child(7) {
-      animation-delay: -15s, 1.4s;
-    }
-
-    /* 270° */
-    .skill:nth-child(8) {
-      animation-delay: -17.5s, 1.6s;
-    }
-
-    /* 315° */
-
-    /* Keyframes orbit - quay tròn đều */
-    @keyframes orbit {
-      from {
-        transform: translate(-50%, -50%) rotate(0deg) translateY(-180px) rotate(0deg);
-      }
-
-      to {
-        transform: translate(-50%, -50%) rotate(360deg) translateY(-180px) rotate(-360deg);
-      }
-    }
-
-    /* Hiện lần lượt - chỉ opacity */
-    @keyframes popIn {
-      0% {
-        opacity: 0;
-      }
-
-      100% {
-        opacity: 1;
-      }
-    }
-
-    /* Hover đẹp */
-    .skill:hover {
-      animation-play-state: paused;
-      /* Dừng quay khi hover để dễ đọc */
-      transform: translate(-50%, -50%) scale(1.5) !important;
-      box-shadow: 0 12px 50px rgba(0, 212, 255, 0.9), 0 0 0 5px white;
-      z-index: 100;
     }
 
     /* Sections */
-    section {
-      padding: 100px 20px;
-      position: relative;
-    }
 
     h2 {
       font-size: 3rem;
@@ -629,18 +289,6 @@
         opacity: 1;
         transform: translateY(0);
       }
-    }
-
-    h2::after {
-      content: '';
-      position: absolute;
-      bottom: -15px;
-      left: 0;
-      width: 80px;
-      height: 5px;
-      background: linear-gradient(90deg, var(--accent-color), var(--accent-purple));
-      border-radius: 3px;
-      animation: slideRight 0.8s ease-out 0.3s both;
     }
 
     @keyframes slideRight {
@@ -677,22 +325,10 @@
       overflow: hidden;
     }
 
-    .card h5 {
-      color: var(--text-primary);
-      font-weight: 700;
-      font-size: 1.3rem;
-      margin-bottom: 1rem;
-    }
-
     .card p {
       color: var(--text-secondary);
       line-height: 1.7;
       margin-bottom: 0.8rem;
-    }
-
-    .card strong {
-      color: var(--text-primary);
-      font-weight: 600;
     }
 
     .card::before {
@@ -706,25 +342,8 @@
       transition: left 0.5s;
     }
 
-    .card::after {
-      content: '';
-      position: absolute;
-      top: -50%;
-      right: -50%;
-      width: 200%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
-      opacity: 0;
-      transition: opacity 0.5s;
-    }
-
     .card:hover::before {
       left: 100%;
-    }
-
-    .card:hover::after {
-      opacity: 1;
-      animation: rotate 3s linear infinite;
     }
 
     .card:hover {
@@ -737,78 +356,13 @@
     }
 
     .skill-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 15px;
-      padding: 2rem 1.5rem;
-      text-align: center;
       transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
       position: relative;
       overflow: hidden;
     }
 
-    .skill-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 3px;
-      background: linear-gradient(90deg, var(--accent-color), var(--accent-purple));
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.4s ease;
-    }
-
-    .skill-card::after {
-      content: '✨';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0);
-      font-size: 3rem;
-      opacity: 0;
-      transition: all 0.4s ease;
-    }
-
-    .skill-card:hover::before {
-      transform: scaleX(1);
-    }
-
-    .skill-card:hover::after {
-      transform: translate(-50%, -50%) scale(1);
-      opacity: 0.1;
-      animation: sparkle 1s ease-in-out;
-    }
-
-    @keyframes sparkle {
-
-      0%,
-      100% {
-        transform: translate(-50%, -50%) scale(1) rotate(0deg);
-        opacity: 0.1;
-      }
-
-      50% {
-        transform: translate(-50%, -50%) scale(1.2) rotate(180deg);
-        opacity: 0.2;
-      }
-    }
-
-    .skill-card:hover {
-      background: rgba(0, 212, 255, 0.08);
-      border-color: var(--accent-color);
-      transform: translateY(-8px) scale(1.02);
-      box-shadow:
-        0 10px 30px rgba(0, 212, 255, 0.2),
-        0 0 0 1px rgba(0, 212, 255, 0.3);
-    }
-
     /* Skills Section Titles */
     #skills h3 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-bottom: 1.5rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -816,8 +370,6 @@
 
     /* Certificates Section */
     #certificates .card h3 {
-      color: var(--text-primary);
-      font-weight: 700;
       font-size: 1.1rem;
     }
 
@@ -830,15 +382,7 @@
     }
 
     .skill-card h4 {
-      color: var(--accent-color);
-      font-weight: 700;
       margin-bottom: 0.5rem;
-      font-size: 1.1rem;
-    }
-
-    .skill-card p {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
     }
 
     /* Projects */
@@ -872,7 +416,6 @@
     }
 
     @keyframes electric {
-
       0%,
       100% {
         transform: scale(1) rotate(20deg);
@@ -889,13 +432,6 @@
     }
 
     /* Contact */
-    #contact {
-      background:
-        linear-gradient(135deg, rgba(0, 212, 255, 0.08), rgba(138, 43, 226, 0.08)),
-        radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 50%);
-      position: relative;
-    }
-
     #contact::before {
       content: '';
       position: absolute;
@@ -907,7 +443,6 @@
     }
 
     .contact-link {
-      color: var(--accent-color);
       text-decoration: none;
       font-weight: 600;
       transition: all 0.3s ease;
@@ -915,35 +450,13 @@
       display: inline-block;
     }
 
-    .contact-link::after {
-      content: '';
-      position: absolute;
-      bottom: -2px;
-      left: 0;
-      width: 100%;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent-color), var(--accent-purple));
-      transform: scaleX(0);
-      transform-origin: right;
-      transition: transform 0.3s ease;
-    }
-
     .contact-link:hover {
-      color: var(--text-primary);
       text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
-    }
-
-    .contact-link:hover::after {
-      transform: scaleX(1);
-      transform-origin: left;
     }
 
     /* Footer */
     footer {
-      background: rgba(10, 14, 39, 0.9);
-      padding: 2rem 0;
       text-align: center;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
       position: relative;
       overflow: hidden;
     }
@@ -972,41 +485,16 @@
     /* Scroll to top button */
     .scroll-top {
       position: fixed;
-      bottom: 30px;
-      right: 30px;
-      width: 50px;
-      height: 50px;
-      background: linear-gradient(135deg, var(--accent-color), var(--accent-purple));
-      border-radius: 50%;
-      display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       opacity: 0;
       visibility: hidden;
-      transition: all 0.3s ease;
-      z-index: 1000;
-      box-shadow: 0 4px 20px rgba(0, 212, 255, 0.4);
     }
 
     .scroll-top.visible {
       opacity: 1;
       visibility: visible;
-      animation: bounceIn 0.6s ease;
-    }
-
-    @keyframes bounceIn {
-      0% {
-        transform: scale(0);
-      }
-
-      50% {
-        transform: scale(1.1);
-      }
-
-      100% {
-        transform: scale(1);
-      }
     }
 
     .scroll-top:hover {
@@ -1016,7 +504,6 @@
 
     .scroll-top::before {
       content: '↑';
-      color: var(--primary-bg);
       font-size: 1.5rem;
       font-weight: bold;
     }
@@ -1042,71 +529,20 @@
     /* Responsive */
     @media (max-width: 992px) {
       .hero-container {
-        grid-template-columns: 1fr;
         text-align: center;
-      }
-
-      .hero-content h1 {
-        font-size: 2.5rem;
-      }
-
-      .avatar-circle {
-        width: 280px;
-        height: 280px;
-      }
-
-      .hero-buttons {
-        justify-content: center;
       }
     }
 
     @media (max-width: 768px) {
-      .hero-content h1 {
-        font-size: 2rem;
-      }
-
-      .role {
-        font-size: 1.2rem;
-      }
-
-      .avatar-circle {
-        width: 240px;
-        height: 240px;
-      }
-
-      .skill {
-        padding: 6px 12px;
-        font-size: 0.75rem;
-      }
-
       h2 {
         font-size: 2rem;
       }
     }
-
-    @media (max-width: 480px) {
-      .hero-content h1 {
-        font-size: 1.6rem;
-      }
-
-      .role {
-        font-size: 1rem;
-      }
-
-      .description {
-        font-size: 0.95rem;
-      }
-
-      .avatar-circle {
-        width: 200px;
-        height: 200px;
-      }
-    }
   </style>
-  <link href="styles.css?v=aurora-1" rel="stylesheet">
+  <link href="styles.css?v=cinematic-1" rel="stylesheet">
   <link href="language.css" rel="stylesheet">
-  <link href="aurora.css?v=8" rel="stylesheet">
-  <link href="immersive.css?v=6" rel="stylesheet">
+  <link href="aurora.css?v=cinematic-1" rel="stylesheet">
+  <link href="immersive.css?v=cinematic-1" rel="stylesheet">
 </head>
 
 <body>
@@ -1144,7 +580,7 @@
   <div id="reading-progress" aria-hidden="true"></div>
 
   <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+  <nav class="navbar fixed-top">
     <div class="container">
       <a class="navbar-brand" href="#hero" aria-label="Bao Duy">
         <span>BAO DUY</span>
@@ -1162,14 +598,14 @@
         </button>
         <button id="languageToggle" class="language-toggle" type="button" aria-label="VI – Chuyển sang tiếng Việt">VI</button>
       </div>
-      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+      <div class="navbar-collapse justify-content-end" id="navbarNav">
         <ul class="navbar-nav">
-          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
-          <li class="nav-item"><a class="nav-link" href="#experience">Experience</a></li>
-          <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
-          <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
-          <li class="nav-item"><a class="nav-link" href="#certificates">Certificates</a></li>
-          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          <li><a class="nav-link" href="#about">About</a></li>
+          <li><a class="nav-link" href="#experience">Experience</a></li>
+          <li><a class="nav-link" href="#projects">Projects</a></li>
+          <li><a class="nav-link" href="#skills">Skills</a></li>
+          <li><a class="nav-link" href="#certificates">Certificates</a></li>
+          <li><a class="nav-link" href="#contact">Contact</a></li>
         </ul>
       </div>
     </div>
@@ -1204,15 +640,15 @@
       </defs>
       <g fill="none" stroke-linecap="round">
         <use href="#crest" class="wake"/>
-        <use href="#crest" class="spark"/>
+        <use href="#crest"/>
         <use href="#glint" class="wake"/>
-        <use href="#glint" class="spark"/>
+        <use href="#glint"/>
       </g>
     </svg>
     <canvas class="constellation" aria-hidden="true"></canvas>
     <div class="hero-container">
       <div class="hero-content">
-        <h2 class="role">Full-Stack Developer</h2>
+        <p class="role">Full-Stack Developer</p>
         <h1>Tran <span class="surname">Bao Duy</span></h1>
         <div class="hero-location">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -1254,25 +690,18 @@
             fetchpriority="high" alt="Tran Bao Duy" class="avatar-img"></span>
         </button>
         <ul class="skills-orbit" aria-label="Core technical skills">
-          <li class="orbit-skill">Java</li>
-          <li class="orbit-skill">ASP.NET<span> Core</span></li>
-          <li class="orbit-skill">C#</li>
-          <li class="orbit-skill">Spring<span> Boot</span></li>
-          <li class="orbit-skill">React</li>
-          <li class="orbit-skill">Node.js</li>
-          <li class="orbit-skill">PHP</li>
-          <li class="orbit-skill">REST<span>ful</span> API</li>
-          <li class="orbit-skill">Three.js</li>
-          <li class="orbit-skill">Flutter</li>
-          <li class="orbit-skill">Python</li>
-          <li class="orbit-skill">MySQL</li>
-          <li class="orbit-skill">HTML</li>
-          <li class="orbit-skill">CSS</li>
-          <li class="orbit-skill">JavaScript</li>
-          <li class="orbit-skill">Dart</li>
-          <li class="orbit-skill">Provider / Bloc</li>
-          <li class="orbit-skill">SQL Server</li>
-          <li class="orbit-skill">PostgreSQL</li>
+          <li class="orbit-skill"><img src="images/tech/java.svg" width="20" height="20" alt="">Java</li>
+          <li class="orbit-skill"><img src="images/tech/dotnetcore.svg" width="20" height="20" alt="">ASP.NET<span> Core</span></li>
+          <li class="orbit-skill"><img src="images/tech/csharp.svg" width="20" height="20" alt="">C#</li>
+          <li class="orbit-skill"><img src="images/tech/spring.svg" width="20" height="20" alt="">Spring<span> Boot</span></li>
+          <li class="orbit-skill"><img src="images/tech/react.svg" width="20" height="20" alt="">React</li>
+          <li class="orbit-skill"><img src="images/tech/nodejs.svg" width="20" height="20" alt="">Node.js</li>
+          <li class="orbit-skill"><img src="images/tech/php.svg" width="20" height="20" alt="">PHP</li>
+          <li class="orbit-skill"><img src="images/tech/api.svg" width="20" height="20" alt="">REST<span>ful</span> API</li>
+          <li class="orbit-skill"><img src="images/tech/threejs.svg" width="20" height="20" alt="">Three.js</li>
+          <li class="orbit-skill"><img src="images/tech/flutter.svg" width="20" height="20" alt="">Flutter</li>
+          <li class="orbit-skill"><img src="images/tech/python.svg" width="20" height="20" alt="">Python</li>
+          <li class="orbit-skill"><img src="images/tech/mysql.svg" width="20" height="20" alt="">MySQL</li>
         </ul>
       </div>
     </div>
@@ -1401,7 +830,7 @@
               <img src="images/tourism-3d.webp" alt="" width="1160" height="647" loading="lazy">
             </div>
           </div>
-          <h3>3D Tourism Website – Smart Travel Platform</h3>
+          <h3>3D Tourism Platform</h3>
           <p class="project-period">01/2026 – 03/2026</p>
           <p class="project-description">Developed a smart tourism website using Spring Boot that allows users to explore destinations through interactive 3D environments. The system supports tour searching, booking, reviews, and virtual 3D tours of tourist attractions.</p>
           <ul class="project-stack">
@@ -1413,7 +842,7 @@
             <li>CSS</li>
             <li>JavaScript</li>
           </ul>
-          <p class="project-result">Provided an immersive travel experience with 3D visualization, improving user engagement and helping users explore destinations before booking tours.</p>
+          <p class="project-result">Travelers can explore a destination in 3D before deciding which tour to book.</p>
           <a href="https://github.com/TranBaoDuy-hutech/DOAN_J2EE" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
         </article>
       </div>
@@ -1436,7 +865,7 @@
             <li>CSS</li>
             <li>JavaScript</li>
           </ul>
-          <p class="project-result">Improved booking management and enhanced user experience through intelligent tour recommendations.</p>
+          <p class="project-result">Travelers can compare suggested tours, ask for help and manage bookings in one place.</p>
           <a href="https://github.com/TranBaoDuy-hutech/DOAN_LTWeb" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
         </article>
       </div>
@@ -1481,7 +910,7 @@
             <li>JavaScript</li>
             <li>Bootstrap</li>
           </ul>
-          <p class="project-result">Delivered a scalable movie platform with efficient content management and an intuitive interface, improving user engagement and streaming accessibility.</p>
+          <p class="project-result">Viewers can return to previously watched movies. Administrators manage content and accounts in the same system.</p>
         </article>
       </div>
     </div>
@@ -1504,7 +933,7 @@
               <li>TextBox</li>
               <li>Button</li>
             </ul>
-            <p class="project-result">Automated inventory management, improved sales efficiency, reduced errors, and saved management time.</p>
+            <p class="project-result">Staff can track stock and review sales reports alongside invoices.</p>
             <a href="https://github.com/TranBaoDuy-hutech/DOAN_WINDOWS" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
           </article>
         </div>
@@ -1521,7 +950,7 @@
               <li>CSS</li>
               <li>JavaScript</li>
             </ul>
-            <p class="project-result">Enabled users to search properties efficiently, with accurate price forecasts and tailored recommendations.</p>
+            <p class="project-result">Buyers can compare estimated prices with listings that match their criteria.</p>
             <a href="https://github.com/TranBaoDuy-hutech/DACS_BDS" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
           </article>
         </div>
@@ -1553,7 +982,7 @@
               <li>Flutter</li>
               <li>WebGL/Three.js</li>
             </ul>
-            <p class="project-result">Effectively promoted local tourism and provided an immersive user experience.</p>
+            <p class="project-result">Visitors can explore landmarks in An Giang before their trip.</p>
             <a href="https://github.com/TranBaoDuy-hutech/DACN_travelapp3d" target="_blank" rel="noopener noreferrer" class="project-link">GitHub</a>
           </article>
         </div>
@@ -1569,7 +998,7 @@
       <!-- Programming Languages -->
       <div class="row mb-5">
         <div class="col-12">
-          <h3 class="text-danger">💻 Programming Languages</h3>
+          <h3>💻 Programming Languages</h3>
           <div class="row g-4">
             <div class="col-lg-3 col-md-4 col-sm-6">
               <div class="skill-card">
@@ -1609,7 +1038,7 @@
       <!-- Backend Development -->
       <div class="row mb-5">
         <div class="col-12">
-          <h3 class="text-primary">⚙️ Backend Development</h3>
+          <h3>⚙️ Backend Development</h3>
           <div class="row g-4">
 
             <div class="col-lg-3 col-md-4 col-sm-6">
@@ -1651,7 +1080,7 @@
       <!-- Frontend Development -->
       <div class="row mb-5">
         <div class="col-12">
-          <h3 class="text-success">🌐 Frontend Development</h3>
+          <h3>🌐 Frontend Development</h3>
           <div class="row g-4">
 
             <div class="col-lg-3 col-md-4 col-sm-6">
@@ -1701,7 +1130,7 @@
       <!-- Mobile Development -->
       <div class="row mb-5">
         <div class="col-12">
-          <h3 class="text-warning">📱 Mobile Development</h3>
+          <h3>📱 Mobile Development</h3>
           <div class="row g-4">
 
             <div class="col-lg-3 col-md-4 col-sm-6">
@@ -1742,7 +1171,7 @@
       <!-- Database -->
       <div class="row mb-5">
         <div class="col-12">
-          <h3 class="text-info">🗄️ Database</h3>
+          <h3>🗄️ Database</h3>
           <div class="row g-4">
 
             <div class="col-lg-4 col-md-6">
@@ -1776,7 +1205,7 @@
       <!-- Development Tools -->
       <div class="row mb-5">
         <div class="col-12">
-          <h3 class="text-secondary">🛠️ Development Tools</h3>
+          <h3>🛠️ Development Tools</h3>
           <div class="row g-4">
 
             <div class="col-lg-3 col-md-4 col-sm-6">
@@ -1826,7 +1255,7 @@
       <!-- Design & Testing -->
       <div class="row mb-5">
         <div class="col-12">
-          <h3 class="text-dark">🎨 Design & Testing</h3>
+          <h3>🎨 Design & Testing</h3>
           <div class="row g-4">
 
             <div class="col-lg-3 col-md-4 col-sm-6">
@@ -1868,7 +1297,7 @@
       <!-- Soft Skills -->
       <div class="row">
         <div class="col-12">
-          <h3 class="text-secondary">💼 Professional Skills</h3>
+          <h3>💼 Professional Skills</h3>
           <div class="row g-4">
             <div class="col-lg-2 col-md-4 col-sm-6">
               <div class="skill-card">
@@ -1923,7 +1352,7 @@
             <h3 class="mb-3">Parkinson Detection From Voice Data</h3>
             <p class="text-muted mb-3">IBM Skills Network – Cognitive Class<br><small>September 2024</small></p>
             <a href="https://courses.cognitiveclass.ai/certificates/005ea97b440e483d8e10823531ea16e0" target="_blank" rel="noopener noreferrer"
-              class="btn btn-warning btn-sm">View Credential</a>
+              class="btn">View Credential</a>
           </div>
         </div>
         <div class="col-lg-4 col-md-6">
@@ -1931,7 +1360,7 @@
             <h3 class="mb-3">Parkinson Detector App Deployment</h3>
             <p class="text-muted mb-3">iBest Workshop, IBM Skills Network<br><small>September 2024</small></p>
             <a href="https://courses.cognitiveclass.ai/certificates/a67d732e32db4d2da2eda3560cbd5e8e" target="_blank" rel="noopener noreferrer"
-              class="btn btn-warning btn-sm">View Credential</a>
+              class="btn">View Credential</a>
           </div>
         </div>
         <div class="col-lg-4 col-md-6">
@@ -1939,7 +1368,7 @@
             <h3 class="mb-3">Cancer Image Detection With PyTorch</h3>
             <p class="text-muted mb-3">iBest Workshop, IBM Skills Network<br><small>September 2024</small></p>
             <a href="https://courses.cognitiveclass.ai/certificates/d0989f2a370e438f8bc60f76d4da5e16" target="_blank" rel="noopener noreferrer"
-              class="btn btn-warning btn-sm">View Credential</a>
+              class="btn">View Credential</a>
           </div>
         </div>
         <div class="col-lg-6">
@@ -1964,64 +1393,14 @@
       <h2 class="fw-bold mb-4">Let's Connect</h2>
       <p class="contact-lead">Have a project or a role in mind? Tell me what you're building.</p>
       <a class="contact-action" href="mailto:baoduy10072004@gmail.com">Email me</a>
-      <div class="row justify-content-center">
-        <div class="col-lg-10">
-          <div class="row g-4 contact-grid">
-            <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded">
-                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg>
-                <h3>Email</h3>
-                <p><a href="mailto:baoduy10072004@gmail.com" class="contact-link">baoduy10072004@gmail.com</a></p>
-              </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded">
-                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></svg>
-                <h3>GitHub</h3>
-                <p><a href="https://github.com/TranBaoDuy-hutech" target="_blank" rel="noopener noreferrer"
-                    class="contact-link">github.com/TranBaoDuy-hutech</a></p>
-              </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded">
-                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v11M4 4v.5M10 20V9m0 5a5 5 0 0 1 10 0v6"/></svg>
-                <h3>LinkedIn</h3>
-                <p><a href="https://linkedin.com/in/tranbao-duy" target="_blank" rel="noopener noreferrer"
-                    class="contact-link">linkedin.com/in/tranbao-duy</a></p>
-              </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded">
-                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h5l2 5-3 3 5 5 3-3 5 2v5c-8 3-20-9-17-17Z"/></svg>
-                <h3>Phone</h3>
-                <p><a href="tel:0329810650" class="contact-link">0329810650</a></p>
-              </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded">
-                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 21V12h3l1-4h-4V6q0-2 4-2V1h-3q-5 0-5 5v2H7v4h3v9"/></svg>
-                <h3>Facebook</h3>
-                <p><a href="https://www.facebook.com/tranbaoduy.1007" target="_blank" rel="noopener noreferrer"
-                    class="contact-link">facebook.com/tranbaoduy.1007</a></p>
-              </div>
-            </div>
-            <div class="col-md-6 col-lg-4">
-              <div class="p-4 rounded">
-                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 7h.1"/></svg>
-                <h3>Instagram</h3>
-                <p><a href="https://www.instagram.com/tranbaoduy.1007" target="_blank" rel="noopener noreferrer"
-                    class="contact-link">instagram.com/tranbaoduy.1007</a></p>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="p-4 rounded">
-                <svg class="contact-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>
-                <h3>Address</h3>
-                <p class="mb-0">104, 179 Street, Tang Nhon Phu Ward<br>Ho Chi Minh City, Vietnam</p>
-              </div>
-            </div>
-          </div>
+      <div class="contact-channels">
+        <div class="email-line"><a class="contact-link" href="mailto:baoduy10072004@gmail.com">baoduy10072004@gmail.com</a></div>
+        <div class="profile-links">
+          <a href="https://github.com/TranBaoDuy-hutech" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://linkedin.com/in/tranbao-duy" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="tel:0329810650">0329 810 650</a>
         </div>
+        <span class="contact-city">Ho Chi Minh City, Vietnam</span>
       </div>
     </div>
   </section>
@@ -2029,6 +1408,10 @@
   <!-- Footer -->
   <footer>
     <div class="container">
+      <div class="profile-links">
+        <a href="https://www.facebook.com/tranbaoduy.1007" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+        <a href="https://www.instagram.com/tranbaoduy.1007" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      </div>
       <p class="mb-2">&copy; 2026 TRAN BAO DUY. All rights reserved.</p>
       <p class="mb-0">Designed & Developed by Tran Bao Duy</p>
     </div>
@@ -2040,10 +1423,10 @@
   </button>
 
   <!-- Scripts -->
-  <script src="language.js?v=aurora-5"></script>
-  <script src="premium.js?v=space-3"></script>
-  <script src="aurora.js?v=1"></script>
-  <script src="immersive.js?v=7"></script>
+  <script src="language.js?v=minimal-4"></script>
+  <script src="premium.js?v=cinematic-1"></script>
+  <script src="aurora.js?v=minimal-2"></script>
+  <script src="immersive.js?v=cinematic-1"></script>
 </body>
 
 </html>

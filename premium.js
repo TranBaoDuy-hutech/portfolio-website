@@ -25,7 +25,8 @@ function setupTheme(reducedMotion) {
     root.style.setProperty('--reveal-y', y + 'px');
     root.style.setProperty('--reveal-radius', Math.ceil(Math.hypot(
       Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 'px');
-    document.startViewTransition(toggle);
+    // Resizing during a reveal cancels the snapshot but still applies the theme.
+    document.startViewTransition(toggle).ready.catch(() => {});
   });
   document.addEventListener('portfolio-language', updateLabel);
   updateLabel();
@@ -45,28 +46,28 @@ function setupPortrait(reducedMotion) {
 }
 
 function setupFeedback(reducedMotion, tiltEnabled) {
-  const panels = document.querySelectorAll('#about .row, .experience-card, #projects article, .skill-card, #certificates .card, #contact .rounded');
+  const panels = document.querySelectorAll('#about .row > *, .experience-card, #projects article, .skill-card, #certificates .card');
   for (const panel of panels) {
     panel.classList.add('glass-panel');
-    const project = panel.matches('#projects article');
-    const skill = panel.matches('.skill-card');
+    const tilt = panel.matches('article, .skill-card, #certificates .card');
     let frame = 0;
-    let latest;
+    let latest, fadeTimer;
     function light(event) {
       if (reducedMotion.matches) return;
       const rect = panel.getBoundingClientRect();
       if (event.type === 'pointermove') {
         const x = (event.clientX - rect.left) / rect.width - .5;
         const y = (event.clientY - rect.top) / rect.height - .5;
-        if (project) {
-          panel.style.setProperty('--tilt-x', -4 * y + 'deg');
-          panel.style.setProperty('--tilt-y', 6 * x + 'deg');
-        }
-        if (skill) {
-          panel.style.setProperty('--pointer-x', x);
-          panel.style.setProperty('--pointer-y', y);
+        if (tilt) {
+          panel.style.setProperty('--tilt-x', -3 * y + 'deg');
+          panel.style.setProperty('--tilt-y', 4 * x + 'deg');
         }
         panel.classList.add('lit');
+      }
+      if (event.type === 'pointerdown' && event.pointerType === 'touch') {
+        panel.classList.add('lit');
+        clearTimeout(fadeTimer);
+        fadeTimer = setTimeout(() => panel.classList.remove('lit'), 380);
       }
       panel.style.setProperty('--edge-x', (event.clientX - rect.left) + 'px');
       panel.style.setProperty('--edge-y', (event.clientY - rect.top) + 'px');
@@ -81,25 +82,18 @@ function setupFeedback(reducedMotion, tiltEnabled) {
         });
       }
     });
-    panel.addEventListener('pointerleave', () => {
+    panel.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'touch') return;
       cancelAnimationFrame(frame);
       frame = 0;
       latest = null;
       panel.classList.remove('lit');
-      for (const prop of ['--tilt-x', '--tilt-y', '--pointer-x', '--pointer-y']) panel.style.removeProperty(prop);
+      for (const prop of ['--tilt-x', '--tilt-y']) panel.style.removeProperty(prop);
     });
   }
   document.addEventListener('pointerdown', event => {
     if (reducedMotion.matches || !event.isPrimary || event.button !== 0) return;
-    const icon = event.target.closest('.contact-grid .rounded')?.querySelector('.contact-icon');
-    if (icon) {
-      icon.getAnimations().forEach(animation => animation.cancel());
-      icon.animate([
-        { transform: 'scale(1)' }, { transform: 'scale(.89) rotate(-8deg)' },
-        { transform: 'scale(1.12) rotate(5deg)' }, { transform: 'scale(1)' }
-      ], { duration: 390, easing: 'ease-out' });
-    }
-    const control = event.target.closest('.hero-buttons a, .skill-filters button, .view-project, .contact-action, .project-link, .copy-email, #certificates .btn, .project-toolbar button, #gallery button, .project-filters button, .quick-preview, .skill-projects');
+    const control = event.target.closest('.hero-buttons a, .skill-filters button, .view-project, .contact-action, .project-link, .copy-email, #certificates .btn, .project-toolbar button, #gallery button, .project-filters button, .skill-projects');
     if (!control) return;
     const rect = control.getBoundingClientRect();
     const wave = document.createElement('span');
@@ -164,7 +158,7 @@ function setupSkills(reducedMotion) {
   status.className = 'visually-hidden';
   status.setAttribute('role', 'status');
   groups[0].before(filters, status);
-  const buttons = labels.map((label, i) => {
+  const buttons = labels.map((_, i) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.addEventListener('click', () => select(i));
@@ -235,7 +229,7 @@ function setupSectionTransitions(reducedMotion) {
     'main section > h2', 'main section > .container > h2', '#about .row',
     '.experience-card', '.featured-projects > div', '#skills .container h3',
     '.skill-filters', '#certificates .row > div',
-    '.contact-lead', '.contact-action', '#contact .row.g-4 > div'
+    '.contact-lead', '.contact-action', '.contact-channels'
   ];
   for (const item of document.querySelectorAll(reveal.join(','))) {
     if (item.matches('h2') && CSS.supports('animation-timeline: view()')) continue;
@@ -247,59 +241,14 @@ function setupSectionTransitions(reducedMotion) {
   }
 }
 
-function setupChapters(navbar, items) {
-  const chapters = [navbar.querySelector('.navbar-brand'), ...items.map(item => item.link)];
-  const rail = document.createElement('div');
-  rail.className = 'chapter-rail';
-  rail.setAttribute('role', 'navigation');
-  const strip = document.createElement('div');
-  strip.className = 'chapter-strip';
-  strip.setAttribute('aria-hidden', 'true');
-  const links = chapters.map(source => {
-    const link = document.createElement('a');
-    link.href = source.hash;
-    link.append(document.createElement('span'));
-    rail.append(link);
-    strip.append(document.createElement('span'));
-    return link;
-  });
-  function translate() {
-    const vi = document.documentElement.lang === 'vi';
-    rail.setAttribute('aria-label', vi ? 'Các mục trên trang' : 'Page sections');
-    links.forEach((link, i) => {
-      link.firstChild.textContent = i ? chapters[i].textContent : (vi ? 'Trang chủ' : 'Home');
-    });
-  }
-  translate();
-  new MutationObserver(translate).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  navbar.after(rail);
-  navbar.append(strip);
-
-  const aurora = document.createElement('div');
-  aurora.className = 'aurora';
-  document.querySelector('.ambient').append(aurora);
-  function activate(item) {
-    const next = items.indexOf(item) + 1;
-    rail.style.setProperty('--chapter', next);
-    links.forEach((link, i) => {
-      if (i === next) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-      strip.children[i].classList.toggle('is-current', i === next);
-      strip.children[i].classList.toggle('is-past', i < next);
-    });
-  }
-  activate();
-  return activate;
-}
-
 // Draw translucent rays and suspended flecks along the wave, once per resize.
-function drawAurora(ctx) {
+function drawAurora(ctx, small) {
   ctx.save();
   // Keep the same star pattern while the browser address bar changes height.
   let seed = 37;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const colors = ['#00defb', '#5466ff', '#bd50ff', '#ff77ca'];
-  for (let i = 0; i < 710; i++) {
+  for (let i = 0; i < 710; i += small ? 2 : 1) {
     const x = i * 2;
     const u = x / 1400;
     const y = 583 - 190*u + 67*Math.sin(9*u) - 200*Math.pow(u, 8);
@@ -313,7 +262,7 @@ function drawAurora(ctx) {
     ray.addColorStop(1, ink+'00');
     ctx.globalAlpha = (.1 + rand()*.28)*strength;
     ctx.strokeStyle = ray;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = small ? 6 : 3;
     ctx.beginPath();
     ctx.moveTo(x, y + 45);
     ctx.quadraticCurveTo(x + 25, y - .42*h, x + .5*h, y - h);
@@ -340,7 +289,9 @@ function setupRibbon(hero, reducedMotion) {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!ctx || !w || !h) continue;
       const silk = canvas.classList.contains('silk');
-      const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(1800000 / (w * h)));
+      const small = hero.clientWidth < 992;
+      const budget = small ? 420000 : 1050000;
+      const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(budget / (w * h)));
       canvas.width = Math.round(w * ratio);
       canvas.height = Math.round(h * ratio);
       ctx.scale(canvas.width / 1400, canvas.height / 700);
@@ -349,8 +300,8 @@ function setupRibbon(hero, reducedMotion) {
                           : ['#04aaff','#14e3dc','#4159ff','#a054ff','#ff75ba'];
       colors.forEach((color, i) => gradient.addColorStop(i / 4, color));
       ctx.strokeStyle = gradient;
-      if (!silk) drawAurora(ctx);
-      const strands = silk ? 42 : 92;
+      if (!silk) drawAurora(ctx, small);
+      const strands = small ? (silk ? 24 : 48) : (silk ? 36 : 76);
       for (let i = -strands; i <= strands; i++) {
         const t = i / strands;
         ctx.globalAlpha = .055 + (silk ? .36 : .57) * (1 - Math.abs(t)) ** 3;
@@ -472,7 +423,7 @@ function setupConstellation(hero, reducedMotion) {
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = canvas;
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(1000000 / (width * height)));
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     context.scale(scale, scale);
@@ -676,6 +627,8 @@ function setupProjectFilters(reducedMotion) {
       skillFilter.textContent = type.name + ' · ' + visible.length + ' ×';
       skillFilter.setAttribute('aria-label', skillFilter.textContent + localized(' Clear filter', ' Xóa bộ lọc'));
     }
+    if (type.matches) filters.scrollLeft = filters.scrollWidth;
+    else if (type === 'all') filters.scrollLeft = 0;
     grid.classList.toggle('single-result', visible.filter(card => grid.contains(card)).length === 1);
     cards.forEach(card => { card.parentElement.hidden = !visible.includes(card); });
     grid.hidden = !visible.some(card => grid.contains(card));
@@ -755,6 +708,7 @@ function setupProjectDetails(reducedMotion, projects) {
       update();
       to.style.viewTransitionName = 'project-art';
     });
+    swap.ready.catch(() => {});
     swap.finished.finally(() => {
       root.classList.remove('project-swap');
       to.style.removeProperty('view-transition-name');
@@ -774,6 +728,21 @@ function setupProjectDetails(reducedMotion, projects) {
     const elements = card.querySelectorAll('.project-cover, h3, .project-period, .project-description, .project-stack, .project-result, .project-link');
     slide?.cancel();
     detail.replaceChildren(...Array.from(elements, item => item.cloneNode(true)));
+    const challenge = document.createElement('p');
+    challenge.textContent = card.dataset.challenge;
+    const approach = detail.querySelector('.project-description');
+    approach.before(challenge);
+    const blocks = [
+      [challenge, 'Challenge', 'Bài toán'],
+      [approach, 'Implementation', 'Cách triển khai'],
+      [detail.querySelector('.project-stack'), 'Technology', 'Công nghệ'],
+      [detail.querySelector('.project-result'), 'Outcome', 'Kết quả']
+    ];
+    for (const [element, en, vi] of blocks) {
+      const heading = document.createElement('h4');
+      heading.textContent = localized(en, vi);
+      element.before(heading);
+    }
     const title = detail.querySelector('h3');
     title.id = 'project-title';
     const cover = detail.querySelector('.project-cover');
@@ -833,24 +802,6 @@ function setupProjectDetails(reducedMotion, projects) {
   }
 
   for (const card of projects.cards) {
-    const preview = document.createElement('button');
-    preview.type = 'button';
-    preview.className = 'quick-preview';
-    const stage = card.querySelector('.device-stage');
-    const illustration = stage?.matches('.cinema, .handset');
-    function updatePreview() {
-      const active = card.classList.contains('previewing');
-      preview.setAttribute('aria-expanded', String(active));
-      preview.textContent = active ? localized('Collapse ↑', 'Thu gọn ↑') :
-        illustration ? localized('View illustration ↗', 'Xem minh họa ↗') : localized('Quick preview ↗', 'Xem nhanh ↗');
-    }
-    preview.addEventListener('click', () => {
-      card.classList.toggle('previewing');
-      updatePreview();
-    });
-    document.addEventListener('portfolio-language', updatePreview);
-    updatePreview();
-    (stage || card.querySelector('.project-period')).after(preview);
     const summary = document.createElement('p');
     summary.className = 'project-summary';
     summary.textContent = card.dataset.summary || card.querySelector('.project-description').textContent;
@@ -860,7 +811,7 @@ function setupProjectDetails(reducedMotion, projects) {
     const open = document.createElement('button');
     open.type = 'button';
     open.className = 'view-project';
-    open.textContent = document.documentElement.lang === 'vi' ? 'Chi tiết' : 'Details';
+    open.textContent = document.documentElement.lang === 'vi' ? 'Xem dự án' : 'Case study';
     open.setAttribute('aria-haspopup', 'dialog');
     actions.append(open);
     const source = card.querySelector('.project-link');
@@ -1014,8 +965,9 @@ function setupSearch(projects) {
         });
       }
     });
-    for (const card of document.querySelectorAll('.contact-grid .rounded')) {
-      add(card.querySelector('h3').textContent, localized('Contact', 'Liên hệ'), card.textContent, () => go(card));
+    for (const link of document.querySelectorAll('.contact-channels a, footer .profile-links a')) {
+      const keyword = link.protocol === 'tel:' ? 'phone điện thoại' : link.protocol === 'mailto:' ? 'email' : '';
+      add(link.textContent, localized('Contact', 'Liên hệ'), keyword + ' ' + link.href, () => go(link));
     }
   }
   function render() {
@@ -1115,8 +1067,10 @@ document.addEventListener('DOMContentLoaded', () => {
     section: document.getElementById(link.hash.slice(1))
   }));
   const progress = document.getElementById('reading-progress');
-  const activateChapter = setupChapters(navbar, navItems);
   const ambient = document.querySelector('.ambient');
+  const aurora = document.createElement('div');
+  aurora.className = 'aurora';
+  ambient.append(aurora);
   const light = ambient.querySelector('.cursor-light');
   let lightFrame = 0;
   window.addEventListener('pointermove', event => {
@@ -1220,7 +1174,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     currentSection = activeItem;
-    activateChapter(activeItem);
     ambient.dataset.scene = activeItem?.section.id || 'hero';
     moveHighlight();
     for (const item of navItems) {

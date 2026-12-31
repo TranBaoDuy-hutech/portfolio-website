@@ -3,8 +3,8 @@
   const hero = document.querySelector('#hero');
   const stage = hero.querySelector('.hero-avatar');
   const portrait = stage.querySelector('.avatar-circle');
-  const chips = [...stage.querySelectorAll('.orbit-skill')].slice(0,12);
-  let metrics;
+  const chips = [...stage.querySelectorAll('.orbit-skill')];
+  let metrics, pointer = null, hovered = null;
   const reflection = document.createElement('canvas');
   const surface = reflection.getContext('2d');
   if (!surface) return;
@@ -21,24 +21,25 @@
   const silk=veil.getContext('2d');
   let rim;
 
-  // Paint once per size/theme change. Animate the entire sheet on the compositor.
+  // A small, slow canvas carries the folds. The compositor handles the larger drift.
+  let nextVeil = 0, compact = false;
   function paintVeil() {
-    if(!silk) return;
-    veil.width=Math.min(2000,Math.round(w*1.8*devicePixelRatio));
-    veil.height=Math.round(veil.width/2);
-    silk.scale(veil.width/1800,veil.height/900);
+    if (!silk) return;
+    silk.clearRect(0,0,1800,900);
     const ink=silk.createLinearGradient(0,0,1800,0);
     ['transparent','#375fff','#00dcff','#abffff','#545aff','#aa60ff','#ff87e5','transparent']
       .forEach((color,i)=>ink.addColorStop(i/7,color));
     silk.strokeStyle=ink;
-    for(let i=0;i<=100;i++) {
-      const f=i/100;
+    const t=time*.68, a=95*Math.sin(t)+45*pitch, b=115*Math.cos(t*.86)+55*yaw;
+    const layers=compact || constrained ? 20 : 36;
+    for(let i=0;i<=layers;i++) {
+      const f=i/layers, curl=48*Math.sin(t*1.6+f*4);
       silk.beginPath();
-      silk.moveTo(0,310+f*380);
-      silk.bezierCurveTo(465,20+f*210,425,790-f*270,870,620);
-      silk.bezierCurveTo(1260,500,1320,15+f*390,1800,130+f*100);
-      silk.lineWidth=i%10===0 ? 1.7 : 6;
-      silk.globalAlpha=i%10===0 ? .48 : .045+.3*f**8;
+      silk.moveTo(0,310+f*380-a);
+      silk.bezierCurveTo(465+b,20+f*210+a,425,790-f*270+curl,870,620+a*.42);
+      silk.bezierCurveTo(1260,450+curl,1320-b,15+f*390+b,1800,130+f*100-a);
+      silk.lineWidth=i%4===0 ? 2 : 260/layers;
+      silk.globalAlpha=i%4===0 ? .48 : .058+.23*f**6;
       silk.stroke();
     }
   }
@@ -47,27 +48,26 @@
   const tau = 2 * Math.PI;
   let w, h, light, visible = true, last = 0, frame = 0, time = 0;
   let yaw = 0, pitch = 0, aimX = 0, aimY = 0, phase = 0, speed = 0;
+  let cruise = .13, pendingDrag = 0;
   let drag = null, burst = -10, ripple = -10, origin = .5;
-  let density, nextFrame = 0, nextWater = 0, nextHalo = 0, nextDrift = 0;
-  let drawCost = 0, constrained = false, scrollTimer = 0;
+  let density, nextCanvas = 0, nextFrame = 0, nextWater = 0, nextHalo = 0;
+  let lateFrames = 0, drawCost = 0, constrained = false, scrollTimer = 0;
   // Advance a deadline instead of rounding every interval up to a display frame.
   // After a stall skip missed frames rather than drawing a burst to catch up.
   function advance(due, now, interval) {
     return due > now + 1 || now - due >= interval ? now + interval : due + interval;
   }
+  // Advance slow background animations with the scene rather than at display refresh rate.
   let drift = [];
-  // Keep CSS keyframes and easing, but advance the background only on scene frames.
   function syncDrift() {
-    if (!hero.getAnimations || motion.matches) return;
-    drift = hero.getAnimations({subtree:true}).filter(a =>
-      a.effect?.getTiming().iterations === Infinity && a.animationName
-    );
+    drift = motion.matches ? [] : hero.getAnimations({subtree:true}).filter(animation =>
+      animation.animationName && animation.effect.getTiming().iterations === Infinity);
     for (const animation of drift) animation.pause();
   }
   stage.classList.add('scene');
   if(opening) {
-    phase=-.86;
-    speed=3.44;
+    phase=-.24;
+    speed=.96;
     ripple=0;
   }
 
@@ -78,14 +78,19 @@
     w = width;
     h = height;
     if (!w || !h) return;
-    metrics = chips.map(chip=>({width:chip.offsetWidth,height:chip.offsetHeight}));
+    metrics = chips.map(chip=>({width:chip.offsetWidth+1,height:chip.offsetHeight+1,zoom:1,behind:0}));
     rim=portrait.offsetWidth/(2*w);
     if (resized) {
       density = devicePixelRatio;
-      paintVeil();
+      compact = w < 560;
+      veil.width = Math.round(Math.min(compact ? 560 : 980,w*1.8*density));
+      veil.height = Math.round(veil.width/2);
+      silk?.setTransform(veil.width/1800,0,0,veil.height/900,0,0);
       for (const ctx of [pool,halo,back,front]) {
         const c = ctx.canvas;
-        const ratio = Math.min(density, ctx === pool ? 1.25 : 1.75);
+        const decorative = ctx === pool || ctx === halo;
+        const ratio = Math.min(density, decorative ? 1 : 1.65,
+          Math.sqrt((decorative ? 350000 : 780000) / (c.clientWidth * c.clientHeight)));
         c.width = Math.round(c.clientWidth * ratio);
         c.height = Math.round(c.clientHeight * ratio);
         ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -102,21 +107,93 @@
     start();
   }
 
+  // Project two tilted circles. The light trails and the six badges on each
+  // circle use the same camera, including during drag and pointer tilt.
   function track(i) {
-    const sign = i ? -1 : 1;
-    const tilt = sign * .295 + yaw * .11;
-    const roll = Math.sin(tilt), cosine = Math.cos(tilt);
-    const depth = .37 + pitch * .085;
-    const radius = .451 + .008 * Math.sin(phase * 3 + i);
-    const center = h * .42 + w * (i ? .08 : .018);
-    return a => {
-      const x = radius * Math.cos(a);
-      const y = radius * depth * Math.sin(a);
-      const z = radius * Math.sqrt(1 - depth ** 2) * Math.sin(a);
-      const scale = 3 / (3 - z);
-      return {x:w * (.5 + scale * (x*cosine - y*roll)),
-        y:center + w * scale * (y*cosine + x*roll), z, scale};
+    const tilt=(i ? -1 : 1)*(compact ? .35 : .305)+yaw*.065;
+    const sin=Math.sin(tilt), cos=Math.cos(tilt);
+    const depth=.50+pitch*.035;
+    const radius=.451, reach=radius*Math.sqrt(1-depth*depth);
+    const center=h*.42+w*(i ? .074 : .03);
+    return a=>{
+      const x=radius*Math.cos(a), y=radius*depth*Math.sin(a);
+      const z=reach*Math.sin(a), perspective=3/(3-z);
+      return {x:w*(.5+perspective*(x*cos-y*sin)),
+        y:center+w*perspective*(x*sin+y*cos), z, scale:perspective};
     };
+  }
+
+  function fade(distance, range) {
+    const u=Math.max(0,Math.min(1,distance/range));
+    return u*u*(3-2*u);
+  }
+
+  // Reserve room below the chin on the near arc. On the far arc a badge
+  // disappears behind the sphere before the text can reach the portrait.
+  function projectBadge(p) {
+    const gap=compact ? 5 : 8;
+    const cx=w*.5, cy=h*.42;
+    const maxWidth=cx-rim*w*.52-2*gap-w*.055;
+    p.scale=Math.min((.94+.23*p.z)*p.size.zoom,maxWidth/p.size.width);
+    p.hw=p.size.width*p.scale/2;
+    p.hh=p.size.height*p.scale/2;
+    const edge=p.hw+gap;
+    p.x=Math.max(edge,Math.min(w-edge,p.x));
+    const dx=Math.abs(p.x-cx)-p.hw;
+    const side=dx-rim*w*.52-gap;
+    const chin=cy+rim*w*.62+p.hh+gap;
+    const near=fade(p.z,.19);
+    const lift=Math.max(0,chin-p.y);
+    p.y+=lift*near*(1-fade(side,w*.11));
+    const faceGap=Math.max(side,Math.abs(p.y-cy)-p.hh-rim*w*.59-gap);
+    const behind=Math.hypot(p.x-cx,p.y-cy)-rim*w;
+    const reveal=Math.max(fade(behind+.027*w,.055*w),fade(p.z+.07,.07));
+    p.opacity=reveal*fade(faceGap,w*.01);
+  }
+
+  function placeChips(labels) {
+    const gap=compact ? 5 : 8;
+    for(const p of labels) projectBadge(p);
+    // Keep the same foreground badge throughout a crossing, even when the
+    // two depths trade places. All comparisons use the actual scaled boxes.
+    labels.sort((a,b)=>b.z-a.z);
+    for(let i=0;i<labels.length;i++) {
+      const p=labels[i];
+      for(let j=0;j<i;j++) {
+        const q=labels[j];
+        const space=Math.max(Math.abs(p.x-q.x)-p.hw-q.hw,
+          Math.abs(p.y-q.y)-p.hh-q.hh)-gap;
+        const key=1<<q.slot;
+        const other=1<<p.slot;
+        const range=compact ? 11 : 23;
+        if(space>=range || !p.opacity || !q.opacity) {
+          p.size.behind &= ~key;
+          q.size.behind &= ~other;
+          continue;
+        }
+        const wasBehind = p.size.behind & key;
+        const loser=(q.size.behind & other) || (!wasBehind && q.opacity<p.opacity*.6) ? q : p;
+        loser.size.behind |= loser===p ? key : other;
+        loser.opacity*=fade(space,range);
+      }
+    }
+    let hit=null;
+    for(const {chip,x,y,scale,hw,hh,opacity:target,size} of labels) {
+      // Ease a returning badge in, never extend a fade into an occupied area.
+      const opacity=motion.matches || size.paintTime===undefined ? target :
+        Math.min(target,size.alpha+Math.max(0,time-size.paintTime)*6);
+      size.alpha=opacity;
+      size.paintTime=time;
+      if(pointer && opacity>.6 && Math.abs(pointer.x-x)<hw && Math.abs(pointer.y-y)<hh) hit=chip;
+      if(!opacity && chip.style.opacity==='0') continue;
+      if (opacity !== 1 || chip.style.opacity !== '1') chip.style.opacity=opacity;
+      chip.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+scale+')';
+    }
+    if(hit!==hovered) {
+      hovered?.classList.remove('is-near');
+      hovered=hit;
+      hovered?.classList.add('is-near');
+    }
   }
 
   // The angular samples never change. Calculate only the phase offsets per ring.
@@ -183,22 +260,37 @@
       }
     }
     back.restore();
-    if(age<1) {
-      front.save();
-      front.translate(w*.5,h*.42);
-      front.scale(w,w);
-      for(let j=0;j<64;j++) {
-        const a=j*2.4, r=rim+(.09+.105*Math.sin(j)**2)*(1-(1-age)**3);
-        front.globalAlpha=(1-age)**2;
-        front.strokeStyle=light?'#6156ff':'#caffff';
-        front.lineWidth=.003;
-        front.beginPath();
-        front.moveTo(r*Math.cos(a),r*Math.sin(a));
-        front.lineTo((r+.035*pulse)*Math.cos(a),(r+.035*pulse)*Math.sin(a));
-        front.stroke();
-      }
-      front.restore();
+  }
+
+  // The same seeded particles travel out and return, without allocating on tap.
+  const sparks = Array.from({length:88},(_,j)=>({
+    angle:j*2.39996, reach:.055+.15*Math.sin(j*7.1)**2,
+    lag:.13*Math.sin(j*3.3)**2, twist:.35*Math.cos(j*5.3),
+    size:.0013+.0024*Math.cos(j*17)**2
+  }));
+  function burstLight() {
+    const age=(time-burst)/1.25;
+    if(age>=1) return;
+    front.save();
+    front.translate(w*.5,h*.42);
+    front.scale(w,w);
+    front.lineCap='round';
+    for(let j=0;j<(compact || constrained ? 34 : sparks.length);j++) {
+      const s=sparks[j], f=(age-s.lag)/(1-s.lag);
+      if(f<=0 || f>=1) continue;
+      const travel=Math.sin(Math.PI*Math.pow(f,.7));
+      const r=rim+s.reach*travel, a=s.angle+s.twist*f;
+      const x=Math.cos(a), y=Math.sin(a);
+      const tail=.028*Math.cos(Math.PI*Math.pow(f,.7))*travel;
+      front.globalAlpha=Math.min(1,travel*2);
+      front.strokeStyle=light ? (j%2?'#0072ca':'#994aff') : (j%3?'#98ffff':'#ffafff');
+      front.lineWidth=s.size*1.8;
+      front.beginPath();
+      front.moveTo((r-tail)*x,(r-tail)*y);
+      front.lineTo(r*x,r*y);
+      front.stroke();
     }
+    front.restore();
   }
 
   function arc(ctx, point, startAngle, i) {
@@ -219,26 +311,51 @@
     ctx.lineWidth = Math.max(1.2,w*.0024);
     ctx.stroke();
     ctx.globalAlpha = 1;
+    // Short wakes share each badge's angle and the track's front/back clipping.
+    const direction = i ? -1 : 1;
+    ctx.strokeStyle = light ? (i ? '#7c3aff' : '#0074d8') : (i ? '#dfacff' : '#82fdff');
+    ctx.lineWidth = Math.max(1.5, w*.004);
+    for (let n=0;n<3;n++) {
+      ctx.globalAlpha = .85 - n*.26;
+      ctx.beginPath();
+      for (let j=0;j<chips.length/2;j++) {
+        const a = badgeAngle(i,j) - direction*(.08+n*.085);
+        const p = point(a), q = point(a-direction*.08);
+        if ((p.z>=0)!==(ctx===front)) continue;
+        ctx.moveTo(p.x,p.y);
+        ctx.lineTo(q.x,q.y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const energy=Math.exp(-3*(time-burst));
+    const length=.72+.32*energy;
     for (let k=0;k<3;k++) {
       const angle = (k + .5)*tau/3 + phase*(i ? -3 : 3);
       const p = point(angle);
-      const tail=point(angle-(i?-1:1)*.54);
+      const tail=point(angle-(i?-1:1)*length);
       const headVisible=(p.z>=0)===(ctx===front);
       if(!headVisible && (tail.z>=0)!==(ctx===front)) continue;
       const trail=ctx.createLinearGradient(tail.x,tail.y,p.x,p.y);
       trail.addColorStop(0,'transparent');
-      trail.addColorStop(.72,colors[k]);
+      trail.addColorStop(.48,i ? '#bb66ff77' : '#3aefff77');
+      trail.addColorStop(.86,colors[k]);
       trail.addColorStop(1,light?'#fff':'#eaffff');
       ctx.strokeStyle=trail;
-      ctx.lineWidth=w*.0045*p.scale;
+      const beam=Math.max(1.5,w*(.0038+.002*energy)*p.scale);
+      ctx.lineWidth=beam*3.4;
       ctx.beginPath();
       for(let j=0;j<=20;j++) {
-        const q=point(angle-(i?-1:1)*.54*(1-j/20));
+        const q=point(angle-(i?-1:1)*length*(1-j/20));
         if((q.z>=0)===(ctx===front)) ctx.lineTo(q.x,q.y);
       }
+      ctx.globalAlpha=.28;
+      ctx.stroke();
+      ctx.lineWidth=beam;
+      ctx.globalAlpha=1;
       ctx.stroke();
       if(!headVisible) continue;
-      const r = w*.032*p.scale;
+      const r = w*(.025+.012*energy)*p.scale;
       const glow = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
       glow.addColorStop(0,'white');
       glow.addColorStop(.14,'#fcffff');
@@ -269,6 +386,22 @@
     ['transparent','#109bff','#43faff','#5956ff','#fcffff','#879aff','#cd74ff','#58d3ff','transparent']
       .forEach((c,i)=>ink.addColorStop(i/8,c));
     surface.strokeStyle = ink;
+    // Mirror the cyan and amethyst light from the moving glass rim into the waves.
+    surface.save();
+    surface.translate(yaw*24, -8);
+    surface.scale(1,.24);
+    const reflected=surface.createLinearGradient(-240,0,240,0);
+    ['#00cfff00','#41ecff','#90acff','#ce92ff','#755bff00']
+      .forEach((c,i)=>reflected.addColorStop(i/4,c));
+    surface.strokeStyle=reflected;
+    for(let j=0;j<6;j++){
+      surface.globalAlpha=(.24+.06*Math.sin(time*2+j))*(1-j/7);
+      surface.lineWidth=4+j*5;
+      surface.beginPath();
+      surface.arc(0,-150,205+j*5,.08,Math.PI-.08);
+      surface.stroke();
+    }
+    surface.restore();
     const ct=2*Math.cos(time), st=2*Math.sin(time);
     for(let i=0;i<23;i++) {
       const f = ((i + time*.68)%23)/23, r = 22 + f*f*450;
@@ -305,7 +438,7 @@
     pool.save();
     pool.resetTransform();
     pool.clearRect(0,0,rw,rh);
-    const step = Math.max(1,Math.round(rh/(constrained ? 96 : 160)));
+    const step = Math.max(1,Math.round(rh/(compact || constrained ? 64 : 120)));
     for (let y=0; y<rh; y+=step) {
       const f=y/rh;
       const bend = Math.sin(f*135+time*1.5) + .6*Math.cos(f*297-time*2.4);
@@ -333,8 +466,28 @@
 
   // A moving specular highlight follows the edge of the glass.
   function glint(intro) {
-    const angle=-2.24 + yaw*.94 + pitch*.35 + .18*Math.sin(time*.81) - intro*2.6;
-    const x=w*(.5+rim*Math.cos(angle)), y=h*.42+w*rim*Math.sin(angle);
+    const angle=-2.24 + yaw*1.8 + pitch*.72 + .22*Math.sin(time*.81) - intro*2.6;
+    const radius=w*rim*(1-.18*intro);
+    front.save();
+    front.translate(w*.5,h*.42);
+    front.rotate(angle);
+    const spectrum=front.createLinearGradient(0,-radius,0,radius);
+    const colors=light ? ['#744aff00','#553eff','#00b6ff','#fff','#0074df','#c33cf000']
+                       : ['#965aff00','#bc7bff','#8effff','#fff','#53ddff','#468bff00'];
+    colors.forEach((c,j)=>spectrum.addColorStop(j/5,c));
+    front.strokeStyle=spectrum;
+    for(const size of [1.06,1.025,.985]){
+      front.save();
+      front.scale(size,size);
+      front.lineWidth=Math.max(1,w*(size<1?.005:.002));
+      front.globalAlpha=size<1?.96:.5;
+      front.beginPath();
+      front.arc(0,0,radius,-1.56,1.56);
+      front.stroke();
+      front.restore();
+    }
+    front.restore();
+    const x=w*.5+radius*Math.cos(angle), y=h*.42+radius*Math.sin(angle);
     const r=w*(.073+.07*intro+.036*Math.exp(-4*(time-burst)));
     front.save();
     front.translate(x,y);
@@ -359,89 +512,96 @@
   function draw(force = false) {
     if(!w) return;
     const now = time*1000;
-    const lightBackground = constrained || drag?.delayed;
+    const lightBackground = constrained || compact;
     // Stagger expensive background passes so a pointer update can land between them.
+    if (force || now >= nextVeil) {
+      paintVeil();
+      nextVeil = now + 1000/(lightBackground ? 7 : 12);
+    }
     const waterDue = force || now >= nextWater-1;
     if(waterDue) {
-      water();
-      nextWater = advance(nextWater,now,1000/(lightBackground ? 15 : 30));
-    }
-    if (force || now >= nextDrift-1) {
       for (const animation of drift) animation.currentTime = now;
-      nextDrift = advance(nextDrift,now,1000/(lightBackground ? 15 : 30));
+      water();
+      nextWater = advance(nextWater,now,1000/(lightBackground ? 15 : 20));
     }
     back.clearRect(0,0,w,h);
     front.clearRect(0,0,w,h);
-    const deferHalo = waterDue && (constrained || drag) && now-nextHalo < 35;
-    if(force || time-burst < 1.25 || (now >= nextHalo-1 && !deferHalo)) {
+    const deferHalo = waterDue && (lightBackground || drag) && now-nextHalo < 35;
+    if(force || (now >= nextHalo-1 && !deferHalo)) {
       halo.clearRect(0,0,w,h);
       corona(halo);
       nextHalo = advance(nextHalo,now,1000/(lightBackground ? 10 : 15));
     }
     const intro=opening && !motion.matches ? Math.max(0,1-time/1.15)**3 : 0;
+    burstLight();
     glint(intro);
     veil.style.translate=(-yaw*3)+'% '+(-pitch*2)+'%';
-    const labels = [];
-    for(let i=0;i<2;i++) {
-      const point = track(i);
-      arc(back,point,Math.PI,i);
-      arc(front,point,0,i);
-      for(let j=0;j<6;j++) {
-        const a = j*tau/6 + (i ? .40-phase : .16+phase);
-        const p = point(a);
-        const chip = chips[j*2+i], size = metrics[j*2+i];
-        const dist = Math.hypot(p.x-w/2,p.y-h*.42)/w;
-        const opacity = p.z < 0 ? Math.max(0,Math.min(.92,(dist-rim+.005)*20)) : 1;
-        labels.push({...p,chip,opacity,size});
-      }
-    }
-    // Keep the nearest label legible where the two tracks cross.
-    const shown = [];
-    for(const p of labels.sort((a,b)=>b.z-a.z)) {
-      const {chip,scale} = p;
-      const half = p.size.width*scale/2;
-      const x = Math.max(half,Math.min(w-half,p.x));
-      for(const q of shown) {
-        const gap = Math.max(Math.abs(x-q.x)-half-q.half, Math.abs(p.y-q.y)-p.size.height);
-        p.opacity = Math.min(p.opacity,Math.max(0,(gap+1)/9));
-      }
-      if(p.opacity>.3) shown.push({x,y:p.y,half});
-      if(p.opacity === 0 && chip.style.opacity === '0') continue;
-      chip.style.opacity = p.opacity;
-      if(p.opacity === 0) continue;
-      chip.style.transform = 'translate3d('+x+'px,'+p.y+'px,0) translate(-50%,-50%) scale('+scale+') rotate('+((x/w-.5)*10)+'deg)';
-    }
+    updateLabels(true);
     const scale=1-.18*intro-.034*Math.sin(Math.min(1,(time-burst)/.6)*Math.PI);
     portrait.style.transform = 'perspective('+w*2+'px) rotateY('+yaw*9+'deg) rotateX('+(-pitch*7)+'deg) scale('+scale+')';
     return waterDue;
   }
 
+  function badgeAngle(i,j) {
+    return j*tau/(chips.length/2)+(i ? .32-phase : .16+phase);
+  }
+
+  function updateLabels(paintTracks) {
+    const labels = [];
+    const count=chips.length/2;
+    for(let i=0;i<2;i++) {
+      const point = track(i);
+      if(paintTracks) {
+        arc(back,point,Math.PI,i);
+        arc(front,point,0,i);
+      }
+      for(let j=0;j<count;j++) {
+        const slot=j*2+i;
+        const p=point(badgeAngle(i,j));
+        labels.push({...p,slot,chip:chips[slot],size:metrics[slot]});
+      }
+    }
+    placeChips(labels);
+  }
+
   function tick(now) {
     frame=0;
     if(!visible || document.hidden || motion.matches || !w) return;
-    const active = drag || Math.abs(speed) > .15 || time-burst < 1.25 ||
-      Math.abs(aimX-yaw)+Math.abs(aimY-pitch) > .03;
-    const fps = active && !constrained ? 60 : drawCost > 10 ? 20 : 30;
-    const interval = 1000/fps;
+    const interval = 1000/60;
     if(now >= nextFrame-1 || now-last >= interval-1) {
       nextFrame = advance(nextFrame,now,interval);
-      // GPU stalls don't show up in drawCost. After repeated late frames, keep
-      // background work lighter for the rest of this gesture without capping input.
-      if (drag && last && !drag.delayed) {
-        drag.lateFrames = now-last > 26 ? drag.lateFrames+1 : Math.max(0,drag.lateFrames-1);
-        drag.delayed = drag.lateFrames >= 3;
+      // Include compositor stalls, even when the user isn't dragging.
+      if (last) {
+        lateFrames = Math.min(12, Math.max(0, lateFrames + (now-last > 27 ? 2 : -.25)));
+        if (lateFrames >= 6) constrained = true;
       }
-      const dt=last ? Math.min(.08,(now-last)/1000) : 1/60;
+      const dt=last ? Math.min(.05,(now-last)/1000) : 1/60;
       last=now;
       time+=dt;
       const follow = 1-Math.exp(-dt*6);
       yaw+=(aimX-yaw)*follow;
       pitch+=(aimY-pitch)*follow;
+      for(const [i,size] of metrics.entries()) {
+        size.zoom+=((chips[i]===hovered ? 1.09 : 1)-size.zoom)*(1-Math.exp(-dt*16));
+      }
+      const step=pendingDrag*(1-Math.exp(-dt*32));
+      pendingDrag-=step;
+      phase+=step;
+      cruise+=((hovered ? .032 : .13)-cruise)*follow;
       if(!drag) {
         const decay = Math.exp(-dt*4);
-        phase+=dt*(.155+1.35*Math.exp(-3*(time-burst))) + speed*(1-decay)/4;
+        phase+=dt*(cruise+.65*Math.exp(-3*(time-burst))) + speed*(1-decay)/4;
         speed*=decay;
       }
+      // Keep transforms responsive even if the canvas layers need a lower cadence.
+      // Idle light trails update at 30 Hz while badges stay on the 60 Hz path.
+      const limitCanvas = constrained || (!drag && time > 1.2 && time-burst > .8);
+      if(limitCanvas && time*1000 < nextCanvas-1) {
+        updateLabels(false);
+        start();
+        return;
+      }
+      nextCanvas = limitCanvas ? advance(nextCanvas,time*1000,1000/30) : 0;
       const began = performance.now();
       // Compare frames doing similar work. Skipping water must not itself trigger
       // a return to full detail on the very next frame.
@@ -449,7 +609,7 @@
       if (paintedWater) {
         drawCost += (Math.min(24,performance.now()-began)-drawCost)*.12;
         if (drawCost > 3.5) constrained = true;
-        else if (drawCost < 1.8) constrained = false;
+        else if (drawCost < 1.8 && lateFrames === 0) constrained = false;
       }
     }
     start();
@@ -462,6 +622,7 @@
     frame=last=nextFrame=0;
   }
   window.addEventListener('scroll',()=>{
+    pointer=null;
     if(!visible || motion.matches || drag) return;
     if(!scrollTimer) pause();
     clearTimeout(scrollTimer);
@@ -470,14 +631,16 @@
   hero.addEventListener('pointermove', e=>{
     if(motion.matches || e.pointerType==='touch') return;
     const b=drag?.heroBounds || hero.getBoundingClientRect();
-    aimX=2*(e.clientX-b.left)/b.width-1;
-    aimY=2*(e.clientY-b.top)/b.height-1;
+    aimX=Math.max(-1,Math.min(1,2*(e.clientX-b.left)/b.width-1));
+    aimY=Math.max(-1,Math.min(1,2*(e.clientY-b.top)/b.height-1));
   });
   hero.addEventListener('pointerleave',()=>{aimX=aimY=0;});
   stage.addEventListener('dragstart', e=>e.preventDefault());
   stage.addEventListener('pointerdown',e=>{
     if(!e.isPrimary || e.button!==0 || motion.matches) return;
-    drag={id:e.pointerId,x:e.clientX,stamp:e.timeStamp,moved:false,lateFrames:0,delayed:false,
+    pointer=null;
+    speed=0;
+    drag={id:e.pointerId,x:e.clientX,stamp:e.timeStamp,moved:false,
       bounds:stage.getBoundingClientRect(),heroBounds:hero.getBoundingClientRect()};
     followTouch(e);
     e.target.setPointerCapture(e.pointerId);
@@ -493,14 +656,19 @@
     if(e.pointerType==='touch') aimX=aimY=0;
     drag=null;
   }
+  stage.addEventListener('pointerleave',()=>{pointer=null;});
   stage.addEventListener('pointermove',e=>{
+    if(!drag && e.pointerType==='mouse' && !motion.matches) {
+      const b=stage.getBoundingClientRect();
+      pointer={x:e.clientX-b.left,y:e.clientY-b.top};
+    }
     if(!drag || drag.id!==e.pointerId) return;
     followTouch(e);
     const dx=e.clientX-drag.x;
     if(!drag.moved && Math.abs(dx)<4) return;
     drag.moved=true;
     const angle=dx*4/w;
-    phase+=angle;
+    pendingDrag+=angle;
     const elapsed=Math.max(1,e.timeStamp-drag.stamp);
     speed=Math.max(-2,Math.min(2,angle*1000/elapsed));
     drag.stamp=e.timeStamp;
@@ -523,9 +691,8 @@
   });
   motion.addEventListener('change',()=>{
     pause();
-    drift=[];
-    drag=null;
-    yaw=pitch=aimX=aimY=speed=0;
+    pointer=drag=null;
+    yaw=pitch=aimX=aimY=speed=pendingDrag=0;
     burst=ripple=-10;
     resize(true);
   });
@@ -538,6 +705,7 @@
   const layout = new ResizeObserver(()=>resize());
   layout.observe(stage);
   layout.observe(portrait);
+  chips.forEach(chip=>layout.observe(chip));
   document.fonts.ready.then(()=>resize());
 })();
 

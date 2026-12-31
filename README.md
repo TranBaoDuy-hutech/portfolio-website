@@ -2,7 +2,7 @@
 
 A personal, bilingual portfolio website introducing **Tran Bao Duy**, an Information Technology Engineer specializing in Software Engineering and Full-Stack Development.
 
-The website presents professional experience, technical skills, selected projects, certificates, and contact information in the **Aurora** theme.
+The website presents professional experience, technical skills, selected projects, certificates, and contact information in the **Aurora Minimal** theme.
 
 ## Overview
 
@@ -10,8 +10,8 @@ The website presents professional experience, technical skills, selected project
 - English and Vietnamese language switch.
 - Two projected 3D text orbits surround the portrait. Drag horizontally to rotate them or tap the sphere to send ripples across the water. The Aurora theme is defined in `aurora.css` and the credential gallery in `aurora.js`.
 - Technology logos are bundled locally from [Devicon v2.16.0](https://github.com/devicons/devicon/tree/v2.16.0) under the [MIT license](images/tech/LICENSE). The API icon is custom.
-- About, Experience, Skills, Projects, Certificates, and Contact sections.
-- The Projects section displays four featured projects and can expand to show four more.
+- About, Experience, Projects, Skills, Certificates, and Contact sections.
+- The Projects section displays four featured projects and can expand to show four more. Each case study explains the challenge, implementation, technology and outcome.
 - The featured gallery supports swiping, arrow keys and 2× zoom. Captions distinguish screenshots from illustrations.
 - Featured cards use device frames while the gallery displays the original artwork.
 - Dark mode is the default. The sun/moon switch saves the selected theme in the browser.

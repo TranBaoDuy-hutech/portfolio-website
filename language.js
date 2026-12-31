@@ -51,57 +51,62 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
   const projects = [
     {
+      challenge: ['How can travelers explore a destination before booking a tour?', 'Làm sao để khách trải nghiệm điểm đến trước khi đặt tour?'],
       en: 'Explore destinations in 3D, compare tours and book a trip.',
       vi: 'Khám phá điểm đến trong không gian 3D, tìm tour và đặt chuyến đi.',
       description: 'Mình xây dựng website du lịch bằng Spring Boot và Three.js, tích hợp tìm kiếm, đặt tour, đánh giá và tham quan ảo.',
       result: 'Khách có thể tham quan điểm đến trong không gian 3D trước khi quyết định đặt tour.'
     },
     {
+      challenge: ['How can travelers narrow down tour options and get help during booking?', 'Làm sao để khách chọn tour phù hợp và được hỗ trợ khi đặt chỗ?'],
       en: 'Find tours with personalized suggestions and built-in chat support.',
       vi: 'Tìm tour theo gợi ý cá nhân và trò chuyện với bộ phận hỗ trợ.',
       description: 'Mình phát triển hệ thống tìm kiếm, đặt và đánh giá tour với ASP.NET Core, SQL Server và tính năng trò chuyện hỗ trợ khách hàng.',
       result: 'Hệ thống gợi ý các tour phù hợp để khách dễ lựa chọn và quản lý đặt chỗ.'
     },
     {
+      challenge: ['Teachers need to manage grades by class while students need their own results and exam schedules.', 'Giáo viên cần quản lý điểm theo lớp, còn học sinh cần tra kết quả và lịch thi cá nhân.'],
       en: 'Check grades, view exam schedules and chat with teachers in a Flutter app.',
       vi: 'Xem điểm, tra lịch thi và nhắn tin với giáo viên trên ứng dụng Flutter.',
       description: 'Ứng dụng Flutter có giao diện riêng cho học sinh, giáo viên và quản trị viên. Giáo viên nhập điểm theo lớp và môn học. Học sinh xem kết quả và lịch thi. Quản trị viên quản lý lớp học và thời khóa biểu.',
       result: 'Học sinh có thể xem điểm và nhắn tin hỏi giáo viên ngay trong ứng dụng. Cloud Firestore cập nhật tin nhắn theo thời gian thực.'
     },
     {
+      challenge: ['Viewers need to find films again, while administrators need to maintain the catalog.', 'Người xem cần tìm lại phim đã xem, còn quản trị viên cần cập nhật kho phim.'],
       en: 'Browse movies by genre, watch trailers and revisit viewing history.',
       vi: 'Tìm phim theo thể loại, xem trailer và tra cứu lịch sử xem.',
       description: 'Mình xây dựng tính năng đăng nhập, tìm kiếm, xem phim trực tuyến và lưu lịch sử xem. Trang quản trị cho phép quản lý phim, thể loại và tài khoản.',
       result: 'Người xem có thể tìm lại phim đã xem. Quản trị viên cập nhật nội dung trong cùng một hệ thống.'
     },
     {
+      challenge: ['How can a bookstore track inventory alongside invoices and sales?', 'Làm sao để theo dõi tồn kho cùng với hóa đơn và doanh thu?'],
       en: 'Manage stock, customers, invoices and sales reports in one desktop app.',
       vi: 'Quản lý tồn kho, khách hàng, hóa đơn và báo cáo bán hàng trên máy tính.',
       description: 'Mình xây dựng ứng dụng Windows Forms để quản lý danh mục sản phẩm, khách hàng, hóa đơn, tồn kho và doanh thu.',
       result: 'Tự động hóa việc theo dõi kho giúp giảm thao tác thủ công khi bán hàng.'
     },
     {
+      challenge: ['How can buyers compare asking prices for properties that meet their criteria?', 'Làm sao để người mua đối chiếu giá của các bất động sản phù hợp?'],
       en: 'Filter listings by location, price and size, then explore price estimates.',
       vi: 'Lọc tin theo vị trí, giá, diện tích và xem giá dự đoán.',
       description: 'Mình phát triển tính năng đăng tin, tìm kiếm theo nhiều tiêu chí, dự đoán giá và gợi ý bất động sản theo nhu cầu.',
       result: 'Người dùng có thể đối chiếu giá dự đoán với các tin phù hợp.'
     },
     {
+      challenge: ['Travelers need booking updates and access to support on their phones.', 'Khách cần theo dõi đơn đặt tour và trao đổi với bộ phận hỗ trợ trên điện thoại.'],
       en: 'Book and pay for tours, track reservations and chat with support.',
       vi: 'Đặt tour, thanh toán, theo dõi chuyến đi và nhắn tin với bộ phận hỗ trợ.',
       description: 'Mình xây dựng ứng dụng Flutter cho phép khách quản lý hồ sơ, đặt tour, thanh toán và đánh giá. WebSocket hỗ trợ nhắn tin hai chiều.',
       result: 'Dữ liệu đặt tour đồng bộ với website và phản hồi được cập nhật theo thời gian thực.'
     },
     {
+      challenge: ['How can visitors explore landmarks in An Giang remotely?', 'Làm sao để khách tham quan các địa danh ở An Giang từ xa?'],
       en: 'Visit landmarks in An Giang through virtual tours and 360° views.',
       vi: 'Tham quan các địa danh An Giang qua không gian 3D và ảnh 360°.',
       description: 'Mình phát triển trải nghiệm tham quan ảo với góc nhìn 360° tại các điểm du lịch tiêu biểu của An Giang.',
       result: 'Khách có thể tìm hiểu các địa danh địa phương trước chuyến đi.'
     }
   ];
-  const contactLabels = [...document.querySelectorAll('#contact .rounded h3')]
-    .filter(heading => /Phone|Address/.test(heading.textContent))
-    .map(heading => ({ heading, english: heading.textContent }));
   const footerPs = [...document.querySelectorAll('footer p')];
   const originalFooter = footerPs.map(x => x.innerHTML);
   let language = localStorage.getItem('portfolio-language') || 'en';
@@ -140,11 +145,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const copy = isVi ? projects[index] : originalProjects[index];
       card.querySelector('.project-description').textContent = copy.description;
       card.querySelector('.project-result').textContent = copy.result;
+      card.dataset.challenge = projects[index].challenge[isVi ? 1 : 0];
       card.dataset.summary = projects[index][isVi ? 'vi' : 'en'];
       const summary = card.querySelector('.project-summary');
       if (summary) summary.textContent = card.dataset.summary;
       const open = card.querySelector('.view-project');
-      if (open) open.textContent = isVi ? 'Chi tiết' : 'Details';
+      if (open) open.textContent = isVi ? 'Xem dự án' : 'Case study';
     });
     document.querySelector('.dialog-close').setAttribute('aria-label', isVi ? 'Đóng' : 'Close');
     document.querySelector('.project-prev').setAttribute('aria-label', isVi ? 'Dự án trước' : 'Previous project');
@@ -152,9 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('#certificates .btn').forEach(x => x.textContent = isVi ? vi.certButton : 'View Credential');
     document.querySelector('.contact-lead').textContent = isVi ? vi.contactLead : "Have a project or a role in mind? Tell me what you're building.";
     document.querySelector('.contact-action').textContent = isVi ? 'Gửi email' : 'Email me';
-    for (const { heading, english } of contactLabels) {
-      heading.textContent = isVi ? english.replace('Phone', 'Điện thoại').replace('Address', 'Địa chỉ') : english;
-    }
+    document.querySelector('.contact-city').textContent = document.querySelector('.hero-location span').textContent;
     footerPs.forEach((x,i) => x.innerHTML = isVi ? vi.footer[i] : originalFooter[i]);
     button.textContent = isVi ? 'EN' : 'VI';
     button.setAttribute('aria-label', isVi ? 'EN – Switch to English' : 'VI – Chuyển sang tiếng Việt');
