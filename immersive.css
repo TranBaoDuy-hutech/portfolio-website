@@ -308,10 +308,6 @@ footer .profile-links { margin-bottom:12px; }
   background:radial-gradient(ellipse at 75% 35%,#27145985,transparent 68%),#020619c9;
   backdrop-filter:blur(7px);
 }
-:root .navbar-brand::after {
-  content:""; display:inline-block; width:.34em; height:.34em; margin-left:.18em;
-  background:var(--accent-v2); border-radius:50%; box-shadow:0 0 10px currentColor;
-}
 #experience .experience-list::after {
   background:linear-gradient(#63faff,#827bff 56%,#e89aff);
   box-shadow:0 0 12px #9785ff99;
