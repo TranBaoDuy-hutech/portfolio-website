@@ -105,7 +105,7 @@
 #hero .scene .orbit-skill span { display:none; }
 #hero .scene canvas,#hero .scene .avatar-circle { user-select:none; }
 @media(min-width:992px) {
-  #hero .hero-container { gap:0; }
+  #hero .hero-container { grid-template-columns:minmax(0,.78fr) minmax(0,1.28fr); gap:0; }
   #hero .hero-content h1 { font-size:min(7.9vw,7.7rem); margin:1.1rem 0 .75rem; }
   #hero .hero-buttons { width:min(100%,410px); }
 }
@@ -238,7 +238,6 @@ main .chapter-art, main #contact .chapter-art { opacity:.62; }
 #hero .hero-ribbon.silk { opacity:.46; }
 [data-theme="dark"] #hero .scene .water { filter:none; opacity:.84; }
 @media(min-width:992px) {
-  #hero .hero-container { grid-template-columns:minmax(0,.92fr) minmax(0,1.2fr); max-width:1400px; }
   #hero .hero-content { padding-left:3vw; padding-bottom:2vw; }
   :root #hero .hero-content h1 { font-size:clamp(5rem,7.2vw,6.5rem); margin:1rem 0; }
   #hero .hero-content .role { font-size:.85rem !important; }
@@ -278,7 +277,6 @@ footer .profile-links { margin-bottom:12px; }
 @media(max-width:991.98px) {
   html { scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom)); }
   #hero .hero-container { gap:clamp(14px,6svh,48px); }
-  #hero .hero-avatar.scene { max-width:min(510px,max(260px,100svh - 480px)); }
   #projects .project-filters {
     display:flex; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
     padding:3px 0 8px; margin-bottom:10px;

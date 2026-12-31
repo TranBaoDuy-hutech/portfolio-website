@@ -51,7 +51,7 @@
   let cruise = .13, pendingDrag = 0;
   let drag = null, burst = -10, ripple = -10, origin = .5;
   let density, nextCanvas = 0, nextFrame = 0, nextWater = 0, nextHalo = 0;
-  let lateFrames = 0, drawCost = 0, constrained = false, scrollTimer = 0;
+  let lateFrames = 0, drawCost = 0, constrained = false, scrollingUntil = 0;
   // Advance a deadline instead of rounding every interval up to a display frame.
   // After a stall skip missed frames rather than drawing a burst to catch up.
   function advance(due, now, interval) {
@@ -509,10 +509,10 @@
     front.restore();
   }
 
-  function draw(force = false) {
+  function draw(force = false, scrolling = false) {
     if(!w) return;
     const now = time*1000;
-    const lightBackground = constrained || compact;
+    const lightBackground = constrained || compact || scrolling;
     // Stagger expensive background passes so a pointer update can land between them.
     if (force || now >= nextVeil) {
       paintVeil();
@@ -588,14 +588,15 @@
       pendingDrag-=step;
       phase+=step;
       cruise+=((hovered ? .032 : .13)-cruise)*follow;
-      if(!drag) {
+      if(!drag?.moved) {
         const decay = Math.exp(-dt*4);
         phase+=dt*(cruise+.65*Math.exp(-3*(time-burst))) + speed*(1-decay)/4;
         speed*=decay;
       }
       // Keep transforms responsive even if the canvas layers need a lower cadence.
       // Idle light trails update at 30 Hz while badges stay on the 60 Hz path.
-      const limitCanvas = constrained || (!drag && time > 1.2 && time-burst > .8);
+      const scrolling = now < scrollingUntil;
+      const limitCanvas = constrained || scrolling || (!drag && time > 1.2 && time-burst > .8);
       if(limitCanvas && time*1000 < nextCanvas-1) {
         updateLabels(false);
         start();
@@ -605,7 +606,7 @@
       const began = performance.now();
       // Compare frames doing similar work. Skipping water must not itself trigger
       // a return to full detail on the very next frame.
-      const paintedWater = draw();
+      const paintedWater = draw(false, scrolling);
       if (paintedWater) {
         drawCost += (Math.min(24,performance.now()-began)-drawCost)*.12;
         if (drawCost > 3.5) constrained = true;
@@ -615,7 +616,7 @@
     start();
   }
   function start(){
-    if(visible && !document.hidden && !motion.matches && !scrollTimer && !frame) frame=requestAnimationFrame(tick);
+    if(visible && !document.hidden && !motion.matches && !frame) frame=requestAnimationFrame(tick);
   }
   function pause() {
     cancelAnimationFrame(frame);
@@ -623,10 +624,8 @@
   }
   window.addEventListener('scroll',()=>{
     pointer=null;
-    if(!visible || motion.matches || drag) return;
-    if(!scrollTimer) pause();
-    clearTimeout(scrollTimer);
-    scrollTimer=setTimeout(()=>{scrollTimer=0;start();},90);
+    // Keep orbit transforms running through touch scrolling and momentum.
+    scrollingUntil=performance.now()+100;
   },{passive:true});
   hero.addEventListener('pointermove', e=>{
     if(motion.matches || e.pointerType==='touch') return;
